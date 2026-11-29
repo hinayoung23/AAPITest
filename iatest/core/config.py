@@ -13,6 +13,15 @@ from iatest.core.serde import read_json, write_json
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "config_version": 1,
+    "evaluation": {
+        "gateway": {"bind_host": "127.0.0.1", "port": 0, "public_base_url": ""},
+        "roles": {
+            "standards_researcher": "master", "dataset_designer": "case_generator",
+            "dataset_reviewer": "analyzer", "workload_designer": "master",
+            "judge": "analyzer", "report_analyst": "analyzer",
+        },
+        "research": {"search_url": "", "connection_ref": "", "search_backend": "official_index", "max_page_bytes": 1048576},
+    },
     "artifacts": {
         "language": "en",
     },

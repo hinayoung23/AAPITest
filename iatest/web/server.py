@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+from contextlib import nullcontext
 import json
 import base64
 import hmac
@@ -15,7 +16,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
-from iatest.ai.llm_config import normalize_llm_base_url, normalize_llm_config, normalize_llm_provider, normalize_llm_role, resolve_llm_role
+from iatest.ai.llm_config import MODEL_ROLES, normalize_llm_base_url, normalize_llm_config, normalize_llm_provider, normalize_llm_role, resolve_llm_role
 from iatest.ai.provider import llm_check
 from iatest.web.settings import (_write_env_value, api_key_placeholder, bounded_form_float, bounded_form_int, display_api_key_ref, field, llm_role_from_form, managed_key_name, mask_secret, normalize_api_key_ref, write_env_value)
 from iatest.ai.workflows import apply_ai_discovery_if_configured, build_ai_report_bundle, case_quality_gate_issues, generate_cases_with_config, supplement_cases_with_config
@@ -90,6 +91,7 @@ from iatest.web.task_store import (
     active_task as load_active_task,
     claim_task,
     create_task,
+    get_task,
     heartbeat_task,
     request_cancel,
     cancellation_requested,
@@ -325,9 +327,29 @@ def make_handler(root: Path, default_project: str, *, security=None) -> type[Bas
             if b"x-content-type-options:" not in buffered:
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("X-Frame-Options", "DENY")
-                self.send_header("Referrer-Policy", "no-referrer")
+                self.send_header("Referrer-Policy", "strict-origin")
                 self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:")
             super().end_headers()
+
+        def send_evaluation_template(self, parsed, *, head_only=False) -> None:
+            from iatest.evaluation.templates import template_download
+            query = parse_qs(parsed.query)
+            try:
+                data, content_type, filename = template_download(
+                    query.get('kind', [''])[0], query.get('variant', [''])[0],
+                )
+            except ValueError as exc:
+                self.respond_error(400, str(exc))
+                return
+            self.send_response(200)
+            self.send_header('Content-Type', content_type)
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Content-Disposition', 'attachment; filename="' + filename + '"')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_security_headers()
+            self.end_headers()
+            if not head_only:
+                self.wfile.write(data)
 
         def do_HEAD(self) -> None:
             if not security.authorize(self):
@@ -335,6 +357,9 @@ def make_handler(root: Path, default_project: str, *, security=None) -> type[Bas
             parsed = urlparse(self.path)
             self.prepare_locale(parsed)
             project = active_project(parsed, default_project)
+            if parsed.path == '/evaluation-template':
+                self.send_evaluation_template(parsed, head_only=True)
+                return
             if parsed.path.startswith("/static/"):
                 asset = static_asset(parsed.path)
                 if asset:
@@ -345,7 +370,7 @@ def make_handler(root: Path, default_project: str, *, security=None) -> type[Bas
                     self.send_header("Cache-Control", "no-store")
                     self.end_headers()
                     return
-            if parsed.path in {"/", "/interfaces", "/cases", "/reports", "/config", "/context", "/mobile", "/testing", "/assets", "/devices", "/results"}:
+            if parsed.path in {"/", "/interfaces", "/cases", "/reports", "/config", "/context", "/mobile", "/testing", "/evaluation", "/assets", "/devices", "/results"}:
                 content = route_get(root, project, parsed).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -361,6 +386,9 @@ def make_handler(root: Path, default_project: str, *, security=None) -> type[Bas
             parsed = urlparse(self.path)
             self.prepare_locale(parsed)
             project = active_project(parsed, default_project)
+            if parsed.path == '/evaluation-template':
+                self.send_evaluation_template(parsed)
+                return
             if parsed.path.startswith("/static/"):
                 asset = static_asset(parsed.path)
                 if asset:
@@ -377,6 +405,30 @@ def make_handler(root: Path, default_project: str, *, security=None) -> type[Bas
             if parsed.path == "/task-status":
                 self.respond_json({"tasks": localize_task_payload(project_tasks(root, project))})
                 return
+            if parsed.path == '/evaluation-evidence':
+                from iatest.evaluation.evidence import read_trial_evidence
+                query = parse_qs(parsed.query)
+                try:
+                    get = lambda key: query.get(key, [''])[0]
+                    data, sha = read_trial_evidence(root, project, get('run'), get('trial'), get('name'), restricted=get('restricted') == '1')
+                    rendered = get('view') == 'html' and get('download') != '1'
+                    if rendered:
+                        from iatest.evaluation.report_views import evidence_sections
+                        title = {'trajectory.jsonl': '工具与会话事件', 'trace.json': '对话与工具轨迹', 'snapshot.json': '公开快照', 'business-state.json': '受限业务状态'}.get(get('name'), '评测证据')
+                        section = evidence_sections(get('name'), data).replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
+                        back = '<a class="eval-back" href="' + esc(url_for('/evaluation', project, {'view': 'runs', 'run': get('run')})) + '">← 返回本次评测</a>'
+                        data = page(root, project, title, '<div class="evaluation-workspace">' + back + section + '</div>', area='evaluation').encode()
+                except PermissionError as exc:
+                    self.respond_error(403, str(exc)); return
+                except (ValueError, OSError, KeyError):
+                    self.send_error(404); return
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8' if rendered else 'text/plain; charset=utf-8' if get('name').endswith('.jsonl') else 'application/json; charset=utf-8')
+                self.send_header('Content-Length', str(len(data)))
+                self.send_header('X-IATest-SHA256', sha)
+                self.send_header('Cache-Control', 'no-store')
+                if get('download') == '1': self.send_header('Content-Disposition', 'attachment; filename="' + get('name') + '"')
+                self.send_security_headers(); self.end_headers(); self.wfile.write(data); return
             if parsed.path == "/testing-template":
                 from iatest.application.test_assets import template_bytes
                 query = parse_qs(parsed.query)
@@ -501,7 +553,7 @@ def make_handler(root: Path, default_project: str, *, security=None) -> type[Bas
                 self.respond_error(400, str(exc))
                 return
             try:
-                if parsed.path == "/actions/cancel-task":
+                if parsed.path in {"/actions/cancel-task", "/actions/eval-control"}:
                     handle_action(root, project, parsed.path, form, self)
                     return
                 with project_operation_lock(root, project, operation=f"web:{parsed.path}"):
@@ -555,7 +607,7 @@ def make_handler(root: Path, default_project: str, *, security=None) -> type[Bas
         def send_security_headers(self) -> None:
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
-            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Referrer-Policy", "strict-origin")
             self.send_header("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 
         def log_message(self, format: str, *args: object) -> None:
@@ -587,6 +639,7 @@ def render_template(name: str, context: dict[str, str]) -> str:
 
 
 def route_get(root: Path, project: str, parsed) -> str:
+    from iatest.web.evaluation import render_evaluation
     from iatest.web.mobile import render_mobile
     from iatest.web.testing import render_testing
     from iatest.web.workspace import render_assets, render_results
@@ -599,6 +652,7 @@ def route_get(root: Path, project: str, parsed) -> str:
         "/context": render_project_knowledge,
         "/mobile": render_mobile,
         "/testing": render_testing,
+        "/evaluation": render_evaluation,
         "/assets": render_assets,
         "/devices": render_mobile,
         "/results": render_results,
@@ -682,7 +736,8 @@ def run_task_by_id(root: Path, project: str, task_id: str, target=None) -> None:
 
     threading.Thread(target=heartbeat, name=f"iatest-{project}-{action}-heartbeat", daemon=True).start()
     try:
-        with trace_scope("web_task", inherited=(task.get("payload") or {}).get("_trace"), task_id=task_id, project=project), connection_scope(root), activate(ExecutionRuntime(control=control)), project_operation_lock(root, project, operation=f"web-task:{action}"):
+        operation_lock = nullcontext() if action.startswith("eval-") else project_operation_lock(root, project, operation=f"web-task:{action}")
+        with trace_scope("web_task", inherited=(task.get("payload") or {}).get("_trace"), task_id=task_id, project=project), connection_scope(root), activate(ExecutionRuntime(control=control)), operation_lock:
             control.check()
             message = target(progress) if target else execute_web_task(root, project, str(task["kind"]), task.get("payload") or {}, progress)
             control.check()
@@ -706,6 +761,9 @@ def run_task_by_id(root: Path, project: str, task_id: str, target=None) -> None:
 
 
 def execute_web_task(root: Path, project: str, kind: str, payload: dict, progress) -> str:
+    if kind.startswith("eval-"):
+        from iatest.web.evaluation import execute_evaluation_task
+        return execute_evaluation_task(root, project, kind, payload, progress)
     artifact_language = set_current_artifact_language(
         payload.get("artifact_language") or "en"
     )
@@ -861,6 +919,10 @@ def execute_web_task(root: Path, project: str, kind: str, payload: dict, progres
 
 
 def handle_action(root: Path, project: str, path: str, form: dict, handler) -> None:
+    if path.startswith("/actions/eval-"):
+        from iatest.web.evaluation import handle_evaluation_action
+        handle_evaluation_action(root, project, path, form, handler)
+        return
     if path.startswith("/actions/testing-"):
         from iatest.web.testing import handle_testing_action
         handle_testing_action(root, project, path, form, handler)
@@ -870,8 +932,11 @@ def handle_action(root: Path, project: str, path: str, form: dict, handler) -> N
         handle_mobile_action(root, project, path, form, handler)
         return
     if path == "/actions/cancel-task":
-        request_cancel(root, project, field(form, "task_id"))
-        handler.redirect(url_for("/cases", project, {"message": "已请求取消任务"}))
+        task_id = field(form, "task_id")
+        task = get_task(root, project, task_id)
+        accepted = request_cancel(root, project, task_id)
+        message = "已请求取消任务" if accepted else "任务已结束或不存在，无需取消"
+        handler.redirect(task_cancel_location(project, field(form, "return_to"), task, message))
         return
     if path == "/actions/discover":
         if active_task(root, project, "discover"):
@@ -1430,7 +1495,7 @@ def render_overview(root: Path, project: str, parsed) -> str:
     from iatest.mobile.store import MobileStore
     engines, mobile = EngineStore(root, project), MobileStore(root, project)
     cases = load_cases_from_markdown(root, project)
-    plan_count = len(engines.plans()) + len(mobile.list("plan"))
+    plan_count = sum(plan["kind"] != "agent" for plan in engines.plans()) + len(mobile.list("plan"))
     profile_count = len(mobile.list("profile"))
     context = load_context_stats(root, project)
     pending_context = context.get("by_lifecycle", {}).get("pending", 0)
@@ -3794,6 +3859,8 @@ def render_llm_role_form(project: str, role: str, config: dict) -> str:
         "model_role.html",
         {
             "ROLE_LABEL": llm_role_label(role),
+            "ROLE_DESCRIPTION": esc(MODEL_ROLES.get(role, MODEL_ROLES["master"])["description"]),
+            "KEY_ENV": esc(managed_key_name(role)),
             "FALLBACK": fallback,
             "PROVIDER_LABEL": esc(llm_provider_label(provider)),
             "BASE_URL": esc(config.get("base_url") or "-"),
@@ -3947,11 +4014,7 @@ def llm_provider_label(provider: str) -> str:
 
 
 def llm_role_label(role: str) -> str:
-    return {
-        "master": "主控模型",
-        "case_generator": "用例生成模型",
-        "analyzer": "结果分析模型",
-    }.get(role, "主控模型")
+    return MODEL_ROLES.get(role, MODEL_ROLES["master"])["label"]
 
 
 def render_custom_strategies(project: str, section: str, strategies: list, add_action: str, delete_action: str) -> str:
@@ -4470,7 +4533,7 @@ def page(root: Path, project: str, title: str, body: str, *, area: str | None = 
     from iatest import __version__
     from iatest.web.workspace import area_for_title, area_links, primary_navigation
     area = area or area_for_title(title)
-    shell_class = "app-shell site-shell" + (" overview-shell" if area == "overview" else "")
+    shell_class = "app-shell site-shell" + (" overview-shell" if area == "overview" else " evaluation-shell" if area == "evaluation" else "")
     legacy_sections = {"接口信息": "/interfaces", "用例信息": "/cases", "测试报告": "/reports"}
     if title in legacy_sections:
         body = area_links(project, area, legacy_sections[title]) + body
@@ -4537,6 +4600,28 @@ def url_for(path: str, project: str, extra: dict | None = None) -> str:
     if extra:
         params.update({key: str(value) for key, value in extra.items()})
     return f"{path}?{urlencode(params)}"
+
+
+def task_cancel_location(project: str, return_to: str, task: dict | None, message: str) -> str:
+    from iatest.web.workspace import PRIMARY
+    action = (task or {}).get('action', '')
+    fallback = next((path for prefix, path in (
+        ('eval-', '/evaluation'), ('testing-', '/testing'), ('mobile-', '/mobile'),
+    ) if action.startswith(prefix)), '/interfaces' if action == 'discover' else '/cases' if action in {'generate', 'supplement', 'run'} else '/')
+    allowed = {path for _, path in PRIMARY} | {'/interfaces', '/cases', '/reports', '/mobile'}
+    path, params = fallback, {}
+    try:
+        if len(return_to) > 4096 or any(ord(char) < 32 for char in return_to):
+            raise ValueError('Invalid return location')
+        parsed = urlparse(return_to)
+        if not parsed.scheme and not parsed.netloc and not parsed.fragment and not parsed.params and parsed.path in allowed:
+            query = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=64)
+            params = {key: values[-1] for key, values in query.items()
+                      if key not in {'project', 'message', '_csrf', 'token', 'return_to'}}
+            path = parsed.path
+    except ValueError:
+        pass
+    return url_for(path, project, {**params, 'message': message})
 
 
 def hidden_project(project: str) -> str:

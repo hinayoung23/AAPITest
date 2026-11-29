@@ -202,6 +202,10 @@ class NodeWorker:
         from iatest.nodes.assets import receive_assets
 
         receive_assets(self, job)
+        for child in plan_tree(job['plan']):
+            if child['kind'] == 'agent':
+                from iatest.evaluation.remote import worker_preflight
+                worker_preflight(self.root, self.project, child, self.allowed_origins)
         from iatest.mobile.delivery import cached_app
         from iatest.mobile.store import MobileStore
 
@@ -320,7 +324,7 @@ class NodeWorker:
                 payload["outputs"] = {
                     k: v
                     for k, v in payload.get("outputs", {}).items()
-                    if not v.get("sensitive")
+                    if not isinstance(v, dict) or not v.get("sensitive")
                 }
                 files = export_evidence(self.root, self.project, result)
             store.save_artifact(

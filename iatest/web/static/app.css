@@ -1045,11 +1045,20 @@ button:active {
 }
 
 .llm-card {
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 20px;
   background: var(--llm-card-bg);
   transition: all var(--transition);
+}
+
+.llm-card .llm-base-url,
+.llm-card .llm-config-value {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .llm-card:hover {
@@ -1061,6 +1070,14 @@ button:active {
   margin: 0 0 2px;
   font-size: 16px;
   color: var(--text);
+}
+
+.llm-role-description {
+  min-height: 3.2em;
+  margin: 6px 0 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
 .llm-card small {

@@ -175,7 +175,7 @@ def generate_cases_with_agent_runtime(
         else []
     )
     if needs_semantic_planning and not planner_batches:
-        warnings.append("用例生成模型未配置，已交付确定性标准覆盖")
+        warnings.append("测试准备模型未配置，已交付确定性标准覆盖")
     elif not needs_semantic_planning:
         warnings.append("可信契约规则已被确定性计划完整覆盖，无需重复调用模型规划")
     for index, batch in enumerate(planner_batches, start=1):
@@ -263,7 +263,7 @@ def generate_cases_with_agent_runtime(
         designer_role = roles.resolve("case_designer")
         designer_model = llm_override or resolve_llm_role(normalized_llm, designer_role.model_role)
         if not is_llm_configured(designer_model):
-            raise ValueError("case_designer 对应的用例生成模型未配置")
+            raise ValueError("case_designer 对应的测试准备模型未配置")
 
     batches = plan_batches(semantic_plan, endpoints, designer_batch_size, designer_scenario_size, input_token_limit=optimization.batch_input_tokens if optimization.enabled and optimization.adaptive_batches else None)
     for index, (batch_plan, batch_endpoints) in enumerate(batches, start=1):
@@ -416,7 +416,7 @@ def supplement_cases_with_agent_runtime(
     role = roles.resolve("case_designer")
     llm = llm_override or resolve_llm_role(normalize_llm_config(config.get("llm", {})), role.model_role)
     if not is_llm_configured(llm):
-        raise ValueError("case_designer 对应的用例生成模型未配置")
+        raise ValueError("case_designer 对应的测试准备模型未配置")
     attempts = bounded_int(config.get("agents", {}).get("semantic_repair_attempts"), 2, 0, 2)
     telemetry = GenerationTelemetry()
     task = f"""{output_language_instruction()}

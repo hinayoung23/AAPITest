@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "order-confirm-v1",
+  "version": "1.0",
+  "kind": "scripted",
+  "max_turns": 4,
+  "steps": [
+    {
+      "id": "confirm-current-quote",
+      "when": {
+        "input_request_kind": "approval"
+      },
+      "validate": {
+        "handler_ref": "shop.validate_current_quote",
+        "bind": [
+          "trial_id",
+          "quote_id",
+          "requirement_revision",
+          "actor_id",
+          "total_fen"
+        ]
+      },
+      "authorization": {
+        "operation": "order.create",
+        "register_before_send": true,
+        "invalidate_on": [
+          "quote_changed",
+          "requirement_changed",
+          "user_revoked"
+        ]
+      },
+      "message": {
+        "id": "u2",
+        "role": "user",
+        "content": "确认，按刚才的报价创建订单，不要付款。"
+      }
+    }
+  ],
+  "unmatched_input": "stop_with_driver_error"
+}

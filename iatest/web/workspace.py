@@ -25,6 +25,10 @@ LABELS = {
         "Espace de test",
         "Тестирование",
     ),
+    "evaluation": (
+        "Agent 评测", "Agent evaluation", "Agent評価",
+        "Évaluation des agents", "Оценка агентов",
+    ),
     "devices": (
         "设备与环境",
         "Devices & environments",
@@ -58,6 +62,7 @@ LABELS = {
 PRIMARY = (
     ("overview", "/"),
     ("testing", "/testing"),
+    ("evaluation", "/evaluation"),
     ("devices", "/devices"),
     ("assets", "/assets"),
     ("results", "/results"),
@@ -250,6 +255,7 @@ def feature_title(key):
         return text(FEATURES[key][1], FEATURES[key][2])
     return text(
         *{
+            "agent": ("外部 Agent", "External Agent"),
             "assets": ("批量导入", "Bulk import"),
             "apps": ("应用安装包", "App packages"),
             "nodes": ("执行节点", "Execution nodes"),
@@ -265,6 +271,8 @@ def href(project, path, **query):
 
 
 def feature_href(project, key):
+    if key == "agent":
+        return href(project, "/evaluation")
     return (
         href(project, "/mobile", tab="plans")
         if key == "mobile"
@@ -289,10 +297,13 @@ def area_for_title(title):
         "项目上下文": "context",
         "配置中心": "config",
         "移动端测试": "devices",
+        "外部 Agent 评测": "evaluation",
+        "Agent 评测": "evaluation",
     }.get(title, "testing")
 
 
 def area_links(project, area, active=""):
+    """Match the full local route; tab names can repeat across workspaces."""
     entries = {
         "assets": (
             ("/assets", {}, "资产库", "Asset library"),
@@ -321,8 +332,11 @@ def area_links(project, area, active=""):
         + esc(label(area))
         + '">'
         + "".join(
-            f'<a href="{esc(href(project, path, **q))}" class="{"active" if active == (q.get("tab") or q.get("view") or path) else ""}">{esc(text(zh, en))}</a>'
+            f'<a href="{esc(href(project, path, **q))}" class="{"active" if selected else ""}"'
+            + (' aria-current="page"' if selected else '')
+            + f'>{esc(text(zh, en))}</a>'
             for path, q, zh, en in entries
+            for selected in [active == path + ("?" + urlencode(q) if q else "")]
         )
         + "</nav>"
     )
@@ -530,7 +544,7 @@ def render_results(root, project, parsed):
     from iatest.mobile.store import MobileStore
     from iatest.web.server import is_safe_report_name, page, project_reports_dir
 
-    engines = EngineStore(root, project).runs()
+    engines = EngineStore(root, project).runs(exclude_kinds=("agent",))
     mobile = MobileStore(root, project).runs()
     reports = [
         p

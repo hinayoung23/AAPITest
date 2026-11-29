@@ -1,4 +1,5 @@
 recursive-include docs *.md *.svg
+include .env.example
 include examples/api_service.py
 include examples/api_contract.json
 include examples/api_support_service.py
@@ -86,4 +87,14 @@ include examples/desktop_visual_lab.swift
 include scripts/validate_desktop_vision.py
 include scripts/validate_console_design.cjs
 include README.zh-CN.md
+recursive-include examples/evaluation *.py *.json
+recursive-include iatest/evaluation/seeds *.json
+include scripts/validate_external_agent.py
+include scripts/run_openclaw_soak.py
 include scripts/validate_console_workspace.cjs
+prune .iatest
+prune projects
+prune .venv
+prune build
+prune dist
+global-exclude .DS_Store *.pyc *.pyo

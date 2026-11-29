@@ -1,6 +1,6 @@
 id: case_maintainer
-version: "1.4"
-mission: 根据接口变更或质量问题，对指定已有用例做语义更新或有证据的退役决策。
+version: "1.5"
+mission: 在测试准备阶段，根据接口变更或质量问题维护已有用例及其数据、环境依赖。
 model_role: case_generator
 input_contract: CaseMaintenanceTask
 output_contract: CaseMaintenanceDecision[]

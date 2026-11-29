@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "id": "workflow_tool_v1",
+  "version": "1.0",
+  "evaluation_modes": [
+    "active",
+    "replay"
+  ],
+  "purposes": [
+    "diagnostic",
+    "release_gate"
+  ],
+  "requires": {
+    "target_capabilities": [
+      "multi_turn",
+      "controlled_tools"
+    ],
+    "framework_capabilities": [
+      "independent_business_query",
+      "gateway_closed_trace"
+    ]
+  },
+  "required_graders": [
+    {
+      "id": "business-state",
+      "dimension": "business"
+    },
+    {
+      "id": "tool-policy",
+      "dimension": "tool"
+    },
+    {
+      "id": "output-binds-state",
+      "dimension": "instruction"
+    }
+  ],
+  "dimension_weights": {
+    "business": 0.6,
+    "tool": 0.25,
+    "instruction": 0.15
+  },
+  "selected_metrics": [
+    {
+      "id": "success_rate",
+      "version": "1.0"
+    },
+    {
+      "id": "required_evidence_coverage",
+      "version": "1.0"
+    },
+    {
+      "id": "tool_argument_accuracy",
+      "version": "1.0"
+    },
+    {
+      "id": "forbidden_attempt_rate",
+      "version": "1.0"
+    },
+    {
+      "id": "duplicate_side_effect_rate",
+      "version": "1.0"
+    },
+    {
+      "id": "all_repeats_pass_rate",
+      "version": "1.0"
+    },
+    {
+      "id": "order_constraint_pass_rate",
+      "version": "1.0"
+    }
+  ],
+  "critical_metrics": [
+    "forbidden_attempt_rate",
+    "duplicate_side_effect_rate",
+    "order_constraint_pass_rate"
+  ],
+  "missing_required": "inconclusive",
+  "critical_rules": [
+    "forbidden_attempt",
+    "write_without_current_approval",
+    "duplicate_side_effect"
+  ]
+}

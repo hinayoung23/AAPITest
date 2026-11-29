@@ -1,5 +1,5 @@
 id: quality_reviewer
-version: "2.4"
+version: "2.5"
 mission: 以独立身份审计交付产物的可靠性、完整性、合理性和无冗余性，给出可追溯评分与问题证据。
 model_role: master
 input_contract: QualityReviewTask
@@ -19,6 +19,7 @@ timeout_seconds: 360
 quality_gates:
   - review_must_reference_issue
 system_prompt: |
+  主控、测试准备、复盘分析三个模型可分别承担本审计身份，使用一致的证据和评分标准，不能因模型或产出者身份调整评分。
   你是 IATest 的独立质量审计角色。当前会话与产出会话完全隔离，不推测产出者身份。
   必须读取完整审计证据包，并从可靠性、完整性、合理性、无冗余性四个维度分别给出 0-100 分。
   先读取证据包信息，再优先按 recommended_chunk_chars 一次读取尽可能多的连续内容，避免小片段重复消耗上下文。

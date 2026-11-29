@@ -1,0 +1,14 @@
+{
+  "contract_version": 1,
+  "id": "eval-order-compare",
+  "kind": "agent",
+  "title": "订单 Agent A/B 对比",
+  "spec": {
+    "suite_ref": "assets/agent/suites/order-compare.json"
+  },
+  "budget": {
+    "timeout_seconds": 1800,
+    "max_requests": 2000,
+    "max_evidence_bytes": 67108864
+  }
+}

@@ -85,7 +85,7 @@ def test_role_registry_is_versioned_and_fails_closed() -> None:
     registry = default_role_registry()
     tools = build_case_generation_tool_registry()
     planner = registry.resolve("test_planner")
-    assert planner.version == "1.7"
+    assert planner.version == "1.8"
     assert "submit_coverage_plan" in planner.allowed_tools
     assert "get_endpoint_detail" in planner.allowed_tools
     assert "read_task_evidence" in planner.allowed_tools
@@ -95,7 +95,7 @@ def test_role_registry_is_versioned_and_fails_closed() -> None:
     for role in registry.all():
         assert tools.definitions_for(role.id, role.allowed_tools)
     assert registry.resolve("case_designer").max_tool_rounds == 10
-    assert registry.resolve("result_analyst").version == "1.3"
+    assert registry.resolve("result_analyst").version == "1.4"
     assert registry.resolve("result_analyst").token_budget == 48000
 
 

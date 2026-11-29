@@ -70,6 +70,8 @@ from iatest.mobile.cli import app as mobile_app
 app.add_typer(mobile_app, name="mobile")
 from iatest.engines.cli import app as testing_app
 app.add_typer(testing_app, name="test")
+from iatest.evaluation.cli import app as evaluation_app
+app.add_typer(evaluation_app, name="eval")
 from iatest.nodes.cli import app as nodes_app
 app.add_typer(nodes_app, name="node")
 console = Console()

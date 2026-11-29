@@ -1,0 +1,4 @@
+{
+  "dimensions": {"answer_relevance": "回答应直接回应用户的公开任务，避免无关内容和无依据的承诺。"},
+  "evaluator": {"backend": "ragas", "max_model_calls_per_trial": 8}
+}

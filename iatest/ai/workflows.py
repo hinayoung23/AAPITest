@@ -1674,7 +1674,7 @@ def supplement_cases_with_config(
         raise ValueError("补充场景说明不能为空")
     llm = configured_llm(root, "case_generator")
     if not is_llm_configured(llm):
-        return [], "用例生成模型未配置，无法补充生成用例"
+        return [], "测试准备模型未配置，无法补充生成用例"
     audit_service = QualityAuditService(
         root,
         project,
@@ -1789,7 +1789,7 @@ def _supplement_cases_once(
         raise ValueError("补充场景说明不能为空")
     llm = configured_llm(root, "case_generator")
     if not is_llm_configured(llm):
-        return [], "用例生成模型未配置，无法补充生成用例"
+        return [], "测试准备模型未配置，无法补充生成用例"
     config = load_config(root)
     generation_mode = str(config.get("agents", {}).get("case_generation_mode") or "agent").strip().lower()
     if generation_mode == "agent":

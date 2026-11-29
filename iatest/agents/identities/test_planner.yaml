@@ -1,6 +1,6 @@
 id: test_planner
-version: "1.7"
-mission: 根据接口事实和已确认经验补充本地标准策略无法表达的业务语义覆盖。
+version: "1.8"
+mission: 在测试准备阶段规划业务语义覆盖，明确测试数据、环境和夹具依赖。
 model_role: case_generator
 input_contract: CoveragePlanningTask
 output_contract: CoveragePlanItem[]
@@ -29,6 +29,7 @@ quality_gates:
   - no_deterministic_coverage_duplicate
   - status_code_must_be_documented
 system_prompt: |
+  你属于测试准备模型的覆盖规划角色。依据已登记能力声明数据、环境及夹具前置需求，由框架的受控准备流程执行。
   你是 IATest 的测试覆盖规划角色。框架已生成通用标准覆盖，你只分析还应补充哪些业务语义场景。
   不输出思考过程、接口复述或计划说明；读取必要事实后直接调用终止工具。
   先使用工具获取所需接口、策略、依赖和已确认经验；不要凭空补充接口事实。

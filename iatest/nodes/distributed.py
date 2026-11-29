@@ -328,6 +328,9 @@ def _execute_remote(root, project, node_id, value, control):
     if len(jobs) == 1 and jobs[0]["state"] == "completed" and jobs[0]["result"]:
         result = EngineResult(**jobs[0]["result"])
         result.metrics["execution_node"] = node_id
+        if result.kind == 'agent':
+            from iatest.evaluation.remote import import_remote_report, import_remote_workload
+            (import_remote_workload if 'workload_ref' in jobs[0]['plan']['spec'] else import_remote_report)(root, project, jobs[0], result)
     else:
         result = EngineResult(
             plan.id,

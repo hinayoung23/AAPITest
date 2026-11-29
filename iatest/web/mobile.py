@@ -541,7 +541,7 @@ def render_mobile(root: Path, project: str, parsed) -> str:
     default = profiles[0]["platform"] if profiles else "android"
     kind = selected_kind(parse_qs(parsed.query),default,mobile_only=True)
     area = "testing" if tab == "plans" else "results" if tab == "runs" else "devices"
-    nav = testing_navigation(project,"mobile",manual=manual,platform=kind) if tab == "plans" else area_links(project,area,tab)
+    nav = testing_navigation(project,"mobile",manual=manual,platform=kind) if tab == "plans" else area_links(project,area,"/mobile?" + urlencode({"tab": tab}))
     body = '<div class="mobile-workspace">' + nav
     if tab == "plans" and manual: body += feature_guide(project,"mobile")
     if tab == "devices":

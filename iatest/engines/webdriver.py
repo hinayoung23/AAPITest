@@ -569,11 +569,12 @@ for(let n=e;n;){const root=n.getRootNode(),hit=root.elementFromPoint(Math.round(
                     handle = handles.pop()
                     self.command("POST", "/window", {"handle": handle})
                     url = self.command("GET", "/url")
-                    self.scope.check_browser(url)
-                    if url == step["url"]:
-                        self.pages[alias] = handle
-                        self.page_alias = alias
-                        break
+                    if url not in {"", "about:blank"}:
+                        self.scope.check_browser(url)
+                        if url == step["url"]:
+                            self.pages[alias] = handle
+                            self.page_alias = alias
+                            break
                 if time.monotonic() > deadline:
                     raise TimeoutError("Popup not observed")
                 self.control.wait(0.05)

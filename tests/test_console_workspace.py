@@ -1,5 +1,6 @@
 from contextlib import nullcontext
-from urllib.parse import urlparse
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 
@@ -39,6 +40,8 @@ def test_navigation_groups_existing_pages_and_preserves_routes(workspace):
     for path, active in [
         ("/", "/"),
         ("/testing", "/testing"),
+        ("/evaluation", "/evaluation"),
+        ("/testing?tab=agent", "/evaluation"),
         ("/interfaces", "/assets"),
         ("/cases", "/assets"),
         ("/reports", "/results"),
@@ -48,7 +51,7 @@ def test_navigation_groups_existing_pages_and_preserves_routes(workspace):
     ]:
         content = route_get(workspace, "demo", urlparse(path))
         nav = content.split('class="site-nav"', 1)[1].split("</nav>", 1)[0]
-        assert nav.count("<a ") == 7
+        assert nav.count("<a ") == 8
         assert f'aria-current=page href="{active}?project=demo"' in nav
         assert "/interfaces?" not in nav and "/cases?" not in nav
         assert "仪表盘" not in content
@@ -57,6 +60,43 @@ def test_navigation_groups_existing_pages_and_preserves_routes(workspace):
     assert "<textarea" not in catalog
     quality = route_get(workspace, "demo", urlparse("/testing?group=quality"))
     assert "tab=security" in quality and "tab=desktop" not in quality
+
+
+class LocalNavigation(HTMLParser):
+    def __init__(self, content):
+        super().__init__()
+        self.in_local_nav = False
+        self.links = []
+        self.feed(content)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "nav":
+            self.in_local_nav = "workspace-local-tabs" in attrs.get("class", "").split()
+        if tag == "a" and self.in_local_nav:
+            self.links.append(attrs)
+
+    def handle_endtag(self, tag):
+        if tag == "nav":
+            self.in_local_nav = False
+
+
+@pytest.mark.parametrize("path", [
+    "/results", "/reports", "/testing?tab=runs", "/mobile?tab=runs",
+    "/testing?tab=analysis", "/mobile?tab=devices", "/mobile?tab=inspect",
+    "/testing?tab=apps", "/testing?tab=nodes", "/testing?tab=capabilities",
+    "/assets", "/assets?view=plans", "/testing?tab=assets",
+])
+def test_local_navigation_selects_only_its_complete_route(workspace, path):
+    content = route_get(workspace, "demo", urlparse(path))
+    links = LocalNavigation(content).links
+    active = [link for link in links if "active" in link.get("class", "").split()]
+    assert len(active) == 1
+    assert [link for link in links if link.get("aria-current") == "page"] == active
+    selected = urlparse(active[0]["href"])
+    requested = urlparse(path)
+    assert selected.path == requested.path
+    assert {key: value for key, value in parse_qs(selected.query).items() if key != "project"} == parse_qs(requested.query)
 
 
 @pytest.mark.parametrize(

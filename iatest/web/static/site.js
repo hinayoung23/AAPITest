@@ -7,7 +7,7 @@
   var navigation = document.querySelector('.site-nav');
   var preferences = document.querySelector('.site-preferences');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var narrow = window.matchMedia('(max-width: 1180px)');
+  var narrow = window.matchMedia('(max-width: 1240px)');
   function closeMenu() {
     document.body.classList.remove('nav-open');
     if (menu) menu.setAttribute('aria-expanded', 'false');
@@ -138,5 +138,93 @@
     form.elements.profile.addEventListener('change', updateModes);
     updateSteps();
   });
+  var evaluation = document.querySelector('[data-module="agent-evaluation"]');
+  if (evaluation) {
+    evaluation.querySelectorAll('form').forEach(function (form) {
+      var pendingFiles = 0;
+      function updateConditionalFields() {
+        var assetKind = form.elements.namedItem('asset_kind'), template = form.querySelector('[data-eval-asset-template]');
+        if (assetKind && template) {
+          var templateURL = new URL(template.href);
+          templateURL.searchParams.set('kind', assetKind.value);
+          template.href = templateURL.toString();
+        }
+        form.querySelectorAll('[data-eval-when]').forEach(function (group) {
+          var rule = group.dataset.evalWhen.split(':'), control = form.elements.namedItem(rule[0]);
+          group.hidden = !control || control.value !== rule[1];
+        });
+        form.querySelectorAll('[data-eval-when] input,[data-eval-when] select').forEach(function (control) {
+          control.disabled = Boolean(control.closest('[hidden]'));
+        });
+      }
+      form.addEventListener('change', updateConditionalFields);
+      updateConditionalFields();
+      function fileBusy(delta) {
+        pendingFiles += delta;
+        form.querySelectorAll('button:not([type]),button[type="submit"]').forEach(function (button) { button.disabled = pendingFiles > 0; });
+      }
+      form.querySelectorAll('[data-eval-file]').forEach(function (input) {
+        var generation = 0;
+        input.addEventListener('change', function () {
+          generation += 1;
+          var requestGeneration = generation, file = input.files[0], name = input.dataset.evalFile;
+          var destination = form.elements.namedItem(name), output = input.parentElement.querySelector('output');
+          destination.value = ''; input.setCustomValidity('');
+          if (!file) { output.textContent = '未选择文件'; return; }
+          if (file.size > 4 * 1024 * 1024) { input.setCustomValidity('文件不能超过 4 MiB，请拆分后导入。'); input.reportValidity(); return; }
+          var filename = form.elements.namedItem(name + '_filename');
+          if (!filename) { filename = document.createElement('input'); filename.type = 'hidden'; filename.name = name + '_filename'; form.appendChild(filename); }
+          filename.value = file.name;
+          output.textContent = '正在读取…'; fileBusy(1);
+          var reader = new FileReader();
+          reader.onload = function () {
+            if (requestGeneration !== generation) return;
+            var value = String(reader.result).replace(/^\uFEFF/, '');
+            if (file.name.toLowerCase().endsWith('.json')) {
+              try { JSON.parse(value); } catch (_) { input.setCustomValidity('无法解析该文件，请选择有效的配置或记录文件。'); output.textContent = '文件格式有误'; return; }
+            }
+            destination.value = value;
+            output.textContent = file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB · 已就绪';
+          };
+          reader.onerror = function () { if (requestGeneration === generation) { input.setCustomValidity('文件读取失败，请重新选择。'); output.textContent = '读取失败'; } };
+          reader.onloadend = function () { fileBusy(-1); };
+          reader.readAsText(file, 'utf-8');
+        });
+      });
+      form.addEventListener('submit', function (event) {
+        if (pendingFiles) { event.preventDefault(); return; }
+        var maximum = Number(evaluation.dataset.requestLimit || 20000000);
+        var bytes = new TextEncoder().encode(new URLSearchParams(new FormData(form)).toString()).length;
+        if (bytes > maximum) {
+          event.preventDefault();
+          var input = form.querySelector('[data-eval-file]');
+          if (input) { input.setCustomValidity('本次导入超过请求大小限制，请拆分文件后重试。'); input.reportValidity(); }
+        }
+      });
+    });
+    evaluation.querySelectorAll('[data-eval-phases]').forEach(function (editor) {
+      var rows = editor.querySelector('[data-eval-phase-rows]'), add = editor.querySelector('[data-eval-add-phase]');
+      function updateRemoveButtons() {
+        rows.querySelectorAll('[data-eval-remove-phase]').forEach(function (button) { button.disabled = rows.children.length <= 1; });
+        add.disabled = rows.children.length >= 100;
+      }
+      add.addEventListener('click', function () {
+        if (rows.children.length >= 100) return;
+        var next = Math.max.apply(null, Array.from(rows.querySelectorAll('[name="phase_index"]')).map(function (input) { return Number(input.value); })) + 1;
+        var clone = rows.lastElementChild.cloneNode(true);
+        clone.querySelectorAll('[name]').forEach(function (input) {
+          if (input.name === 'phase_index') { input.value = String(next); return; }
+          input.name = input.name.replace(/^phase_\d+_/, 'phase_' + next + '_');
+          if (input.name.endsWith('_id')) input.value = 'phase-' + (next + 1);
+        });
+        rows.appendChild(clone); updateRemoveButtons(); clone.querySelector('input:not([type="hidden"])').focus();
+      });
+      rows.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-eval-remove-phase]');
+        if (button && rows.children.length > 1) { button.closest('[data-eval-phase]').remove(); updateRemoveButtons(); }
+      });
+      updateRemoveButtons();
+    });
+  }
   revealSetup(); queueScroll();
 })();

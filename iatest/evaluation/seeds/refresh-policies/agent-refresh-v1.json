@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "id": "agent-refresh-v1",
+  "version": "1.0",
+  "jobs": [
+    {
+      "id": "source-watch-hourly",
+      "kind": "source_watch",
+      "resource_ref": "assets/agent/source-families/agent-families-v1.json",
+      "enabled": true,
+      "trigger": {
+        "type": "interval",
+        "seconds": 3600,
+        "timezone": "Asia/Shanghai"
+      },
+      "bootstrap_on_first_use": true,
+      "monitoring": {
+        "conditional_requests": true,
+        "validate_capture": true,
+        "max_check_staleness_seconds": 7200,
+        "event_to_analysis_target_seconds": 300,
+        "prefer_verified_event_channels": true
+      },
+      "budget": {
+        "timeout_seconds": 300,
+        "max_fetch_requests": 64,
+        "max_model_calls": 0
+      }
+    },
+    {
+      "id": "standards-weekly",
+      "kind": "standards_refresh",
+      "resource_ref": "assets/agent/metric-templates/agent-core-v1.json",
+      "enabled": true,
+      "bootstrap_on_first_use": true,
+      "trigger": {
+        "type": "interval",
+        "seconds": 604800,
+        "timezone": "Asia/Shanghai"
+      },
+      "budget": {
+        "timeout_seconds": 900,
+        "max_search_requests": 12,
+        "max_fetched_pages": 24,
+        "max_model_calls": 12,
+        "max_tokens": 100000
+      },
+      "output": "verified_source_events"
+    },
+    {
+      "id": "template-on-change",
+      "kind": "template_refresh",
+      "resource_ref": "assets/agent/metric-templates/agent-core-v1.json",
+      "enabled": true,
+      "trigger": {
+        "type": "event",
+        "topics": [
+          "source_change_verified",
+          "source_discovery_verified"
+        ]
+      },
+      "fallback_trigger": {
+        "type": "interval",
+        "seconds": 2592000,
+        "timezone": "Asia/Shanghai"
+      },
+      "debounce_seconds": 60,
+      "max_debounce_seconds": 300,
+      "activation_policy": "validated_auto",
+      "breaking_change_policy": "preserve_current_release",
+      "budget": {
+        "timeout_seconds": 900,
+        "max_fetched_pages": 24,
+        "max_model_calls": 12,
+        "max_tokens": 100000
+      }
+    },
+    {
+      "id": "dataset-weekly",
+      "kind": "dataset_refresh",
+      "resource_ref": "assets/agent/generation-recipes/order-generation-v1.json",
+      "enabled": true,
+      "bootstrap_on_first_use": true,
+      "trigger": {
+        "type": "interval",
+        "seconds": 604800,
+        "timezone": "Asia/Shanghai"
+      },
+      "activation_policy": "validated_auto",
+      "breaking_change_policy": "preserve_current_release",
+      "budget": {
+        "timeout_seconds": 1800,
+        "max_model_calls": 60,
+        "max_tokens": 300000
+      }
+    }
+  ],
+  "execution": {
+    "max_instances_per_resource": 1,
+    "misfire": "coalesce_once",
+    "max_attempts": 3,
+    "backoff_seconds": [
+      60,
+      300
+    ],
+    "failure_policy": "retain_last_valid_and_mark_stale",
+    "persist_event_queue": true,
+    "event_delivery": "at_least_once_with_idempotent_publish"
+  }
+}

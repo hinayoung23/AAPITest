@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -34,6 +36,7 @@ PLAN_SCHEMA = {
                 "data",
                 "protocol",
                 "accessibility",
+                "agent",
             ]
         },
         "spec": {"type": "object"},
@@ -122,17 +125,39 @@ class Engine(Protocol):
     def execute(self, plan: ExecutionPlan, context: EngineContext) -> EngineResult: ...
 
 
+class _EngineFactory:
+    def __init__(self, factory: Callable[[], Engine]) -> None:
+        self.factory = factory
+        self.engine: Engine | None = None
+        self.lock = threading.Lock()
+
+    def resolve(self) -> Engine:
+        with self.lock:
+            if self.engine is None:
+                self.engine = self.factory()
+            return self.engine
+
+
 class EngineRegistry:
     def __init__(self) -> None:
-        self._engines: dict[str, Engine] = {}
+        self._engines: dict[str, Engine | _EngineFactory] = {}
 
     def register(self, kind: str, engine: Engine) -> None:
         if kind in self._engines:
             raise ValueError(f"Engine already registered: {kind}")
         self._engines[kind] = engine
 
+    def register_factory(self, kind: str, factory: Callable[[], Engine]) -> None:
+        if kind in self._engines:
+            raise ValueError(f"Engine already registered: {kind}")
+        self._engines[kind] = _EngineFactory(factory)
+
+    def _resolve(self, kind: str) -> Engine:
+        engine = self._engines[kind]
+        return engine.resolve() if isinstance(engine, _EngineFactory) else engine
+
     def capabilities(self) -> dict[str, dict[str, Any]]:
-        return {kind: engine.capabilities() for kind, engine in self._engines.items()}
+        return {kind: self._resolve(kind).capabilities() for kind in self._engines}
 
     def execute(self, plan: ExecutionPlan, context: EngineContext) -> EngineResult:
         if plan.kind not in self._engines:
@@ -164,7 +189,7 @@ class EngineRegistry:
             from contextlib import ExitStack
 
             with ExitStack() as stack:
-                engine = self._engines[plan.kind]
+                engine = self._resolve(plan.kind)
                 if (
                     concrete.kind in {"android", "ios"}
                     and getattr(engine, "root", None) is not None
@@ -199,7 +224,7 @@ class EngineRegistry:
                     from iatest.mobile.lease import device_scope
                     from iatest.mobile.store import MobileStore
 
-                    engine = self._engines[plan.kind]
+                    engine = self._resolve(plan.kind)
                     try:
                         profile = MobileStore(engine.root, engine.project).get(
                             "profile", plan.preparation["app"]["profile"]
@@ -225,7 +250,7 @@ class EngineRegistry:
                     execute_native_isolated,
                 )
 
-                engine = self._engines[plan.kind]
+                engine = self._resolve(plan.kind)
                 result = execute_native_isolated(engine, concrete, EngineContext(child))
                 if result is None:
                     result = engine.execute(concrete, EngineContext(child))

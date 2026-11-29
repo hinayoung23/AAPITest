@@ -21,6 +21,7 @@ CATEGORIES = (
     "data",
     "accessibility",
     "automation",
+    "agent",
 )
 PLAN_CATEGORIES = {
     "web": "ui",
@@ -36,6 +37,7 @@ PLAN_CATEGORIES = {
     "accessibility": "accessibility",
     "workflow": "automation",
     "remote": "automation",
+    "agent": "agent",
 }
 ARTIFACT_CATEGORIES = {
     "ui_case": ("ui", "goal_case"),
@@ -46,6 +48,8 @@ ARTIFACT_CATEGORIES = {
     "accessibility_review": ("accessibility", "manual_review"),
     "campaign": ("automation", "release_suite"),
 }
+from iatest.evaluation.contracts import GROUPS as AGENT_GROUPS
+ARTIFACT_CATEGORIES.update({"agent_" + kind: ("agent", kind) for kind in AGENT_GROUPS})
 
 
 def catalog_assets(root, project):

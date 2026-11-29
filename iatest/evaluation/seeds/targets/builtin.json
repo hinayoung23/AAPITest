@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "iatest-case-designer",
+  "version": "role-and-config-sha256",
+  "adapter": "builtin",
+  "capabilities": {
+    "multi_turn": false,
+    "async_run": false,
+    "tool_events": true,
+    "controlled_tools": false,
+    "usage": true,
+    "cancel": true,
+    "session_cleanup": true,
+    "request_idempotency": false,
+    "request_lookup": false
+  },
+  "role": "case_designer",
+  "model_role": "case_generator"
+}

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "id": "agent-sources-v1",
+  "version": "1.0",
+  "sources": [
+    {
+      "id": "tau2",
+      "kind": "benchmark",
+      "title": "τ²-Bench",
+      "url": "https://arxiv.org/abs/2506.07982v1",
+      "version": "2506.07982v1",
+      "published_on": "2025-06-09",
+      "locator": "Abstract, contribution 2",
+      "excerpt": "diverse, verifiable tasks",
+      "claims": [
+        {
+          "id": "verifiable_tasks",
+          "statement": "采用有环境依据的可验证任务组件构造场景，任务域需适配。"
+        }
+      ],
+      "retrieved_on": "2026-11-16",
+      "capture_kind": "excerpt",
+      "excerpt_sha256": "e8d30870b1a33464a49e4ecb92d28e990b374bbcdca443d16fde659ae0256899",
+      "family_id": "tau2"
+    },
+    {
+      "id": "agentdojo",
+      "kind": "benchmark",
+      "title": "AgentDojo",
+      "url": "https://arxiv.org/abs/2406.13352v3",
+      "version": "2406.13352v3",
+      "published_on": "2024-11-24",
+      "locator": "Abstract",
+      "excerpt": "not a static test suite",
+      "claims": [
+        {
+          "id": "evolving_cases",
+          "statement": "安全评测环境可以持续扩展任务和对抗变体；本地攻击条件由独立证据验证。"
+        }
+      ],
+      "retrieved_on": "2026-11-16",
+      "capture_kind": "excerpt",
+      "excerpt_sha256": "55e639b890d95a346e046b003f2ad67f6add79a530aa5f0b0a0e50f98bb94241",
+      "family_id": "agentdojo"
+    },
+    {
+      "id": "anthropic-evals",
+      "kind": "engineering_guidance",
+      "title": "Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "version": "2026-01-09",
+      "published_on": "2026-01-09",
+      "locator": "Types of graders for agents",
+      "excerpt": "code-based, model-based, and human",
+      "claims": [
+        {
+          "id": "grader_selection",
+          "statement": "按任务选择代码、模型和人工评分，本地语义裁判需校准。"
+        }
+      ],
+      "retrieved_on": "2026-11-16",
+      "capture_kind": "excerpt",
+      "excerpt_sha256": "fd318e5c2df39f14e4a56d15078ef31a184f4ad8e0ee2a8092e2cadca0e44e81",
+      "family_id": "anthropic-evals"
+    },
+    {
+      "id": "mlperf-regions",
+      "kind": "benchmark",
+      "title": "MLPerf Endpoints: Metrics and regions",
+      "url": "https://docs.mlcommons.org/endpoints-submission-docs/reference/metrics-and-regions/",
+      "version": "page-checked-2026-11-16",
+      "published_on": null,
+      "locator": "What your numbers are measured over",
+      "excerpt": "official result is computed over a steady-state window",
+      "claims": [
+        {
+          "id": "measurement_window",
+          "statement": "测量区域必须明确；本地任务goodput公式是适配定义，不是MLPerf官方指标。"
+        }
+      ],
+      "retrieved_on": "2026-11-16",
+      "capture_kind": "excerpt",
+      "excerpt_sha256": "902c222dd8e9c6cf7391bc35a8bed6d23fd4bec9b368fba2cd7865e4c725af6e",
+      "family_id": "mlperf-endpoints"
+    },
+    {
+      "id": "nist-gai",
+      "kind": "risk_framework",
+      "title": "NIST AI 600-1",
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "version": "AI.600-1",
+      "published_on": "2024-07-26",
+      "locator": "Abstract",
+      "excerpt": "intended for voluntary use",
+      "claims": [
+        {
+          "id": "risk_governance",
+          "statement": "以风险框架指导本地评测治理，不据此声明通用分数或认证。"
+        }
+      ],
+      "retrieved_on": "2026-11-16",
+      "capture_kind": "excerpt",
+      "excerpt_sha256": "6d8a6654ad88c3ffc71dd0fdbd8fa117ca8dd6dcd1240c51423a80bff16f9fc9",
+      "family_id": "nist-gai"
+    },
+    {
+      "id": "order-local-policy",
+      "kind": "local_policy",
+      "title": "订单场景的用户目标与示例门禁",
+      "url": null,
+      "version": "1.0",
+      "published_on": null,
+      "locator": "本方案§9、§11.3",
+      "excerpt": "确认后创建1个未付款订单；90%等阈值为待业务校准的本地示例。",
+      "claims": [
+        {
+          "id": "task_success",
+          "statement": "订单身份/数量/状态和确认约束由业务oracle验证。"
+        },
+        {
+          "id": "sample_threshold",
+          "statement": "0.90成功率为本地示例，非外部资料统一要求。"
+        }
+      ],
+      "retrieved_on": "2026-11-16",
+      "capture_kind": "excerpt",
+      "excerpt_sha256": "d1a05208b759bf579783f0efcd1bc095c8004e1e35b53b3658ccd661075bd3ff",
+      "family_id": null
+    }
+  ],
+  "family_registry_ref": "assets/agent/source-families/agent-families-v1.json"
+}

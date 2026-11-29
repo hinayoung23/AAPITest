@@ -4,6 +4,7 @@
 </section>
 <section>
   <h2>大模型配置</h2>
+  <p class="field-hint">主控模型统筹管理，测试准备模型负责用例、数据与环境准备，复盘分析模型负责结果总结与经验候选；三个模型共同参与用例质量和经验候选评审。</p>
   <div class="llm-grid">
     {{LLM_MASTER}}
     {{LLM_CASE_GENERATOR}}
@@ -39,6 +40,6 @@
 </section>
 <section>
   <h2>主控治理配置</h2>
-  <p>主控模型（master）在用例生成和报告分析后自动进行质量审查，输出结构化裁决。低置信裁决自动进入人工确认。</p>
+  <p>用例和经验候选由三个模型共同评审，主控模型负责治理与采用决策。低置信裁决进入人工确认，原始执行结果保持可追溯。</p>
   <div class="table-wrap"><table><thead><tr><th>配置项</th><th>值</th><th>说明</th><th>操作</th></tr></thead><tbody>{{GOVERNANCE_ROWS}}</tbody></table></div>
 </section>

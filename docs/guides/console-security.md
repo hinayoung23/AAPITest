@@ -16,7 +16,7 @@ iatest llm-trust https://api.example.com/v1 IATEST_LLM_API_KEY
 
 本机回环 HTTP 模型可以直接登记；远端 HTTP 服务默认拒绝，需要显式 `--allow-http`。已有的企业代理和自定义 provider 可登记使用，不要求改成公共模型服务。应用规则不替代操作系统权限、TLS 校验和受控网络出口。
 
-设置中区分「环境变量引用」和「输入新凭据」。新凭据写入该角色的 `IATEST_MASTER_KEY`、`IATEST_CASE_GENERATOR_KEY` 或 `IATEST_ANALYZER_KEY`，因此使用新凭据前要将相应引用与服务登记。秘密文件通过私有临时文件替换，POSIX 使用 0600，Windows 使用当前用户 ACL；不会把 Key 写入 `iatest.json`。
+设置中区分「环境变量引用」和「输入新凭据」。新配置的主控、测试准备、复盘分析模型分别使用 `IATEST_MASTER_KEY`、`IATEST_PREPARATION_KEY`、`IATEST_RETROSPECTIVE_KEY`。已有 `IATEST_CASE_GENERATOR_KEY`、`IATEST_ANALYZER_KEY` 托管引用继续有效，更新旧凭据时沿用原变量与登记关系。使用新引用前要将其与服务登记。秘密文件通过私有临时文件替换，POSIX 使用 0600，Windows 使用当前用户 ACL；不会把 Key 写入 `iatest.json`。
 
 `.env` 不覆盖已有外部环境变量，不允许改变 PATH、TLS 信任文件或 Python/动态加载器配置。应用自己从当前工作空间导入的值可以刷新；显式终端环境变量优先。框架凭据和输入解析按工作空间读取，避免另一工作空间的自动导入值被串用。调用自定义线程或插件时，也应显式传递工作空间和所需值，不依赖进程全局环境作为项目存储。
 

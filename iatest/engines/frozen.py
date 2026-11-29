@@ -5,6 +5,8 @@ from iatest.engines.store import EngineStore
 
 
 def document(kind, value):
+    if kind == 'agent_bundle':
+        return {k: value[k] for k in ('schema_version', 'manifest')}
     if kind == "security_library":
         return {
             **{
@@ -31,6 +33,13 @@ def selected(root, project, plan):
     for child in plan_tree(plan):
         spec = child["spec"]
         binding = None
+        if child['kind'] == 'agent':
+            if not spec.get('bundle_id'):
+                from iatest.evaluation.remote import bind_plan
+                bind_plan(root, project, child)
+            value = EngineStore(root, project).get_artifact('agent_bundle', spec['bundle_id'])
+            verify('agent_bundle', value, spec['bundle_sha256'])
+            found[('agent_bundle', value['id'])] = {'kind': 'agent_bundle', 'id': value['id'], 'value': value}
         if child["kind"] == "security" and "scan" in spec:
             binding = (
                 "security_library",
@@ -63,6 +72,14 @@ def install(root, project, entries):
         verify(kind, value, value.get("sha256"))
         if value["id"] != name:
             raise ValueError("Frozen declarative asset identity differs")
+        if kind == 'agent_bundle':
+            from iatest.evaluation.remote import verify_bundle
+            verify_bundle(value)
+            try: previous = store.get_artifact(kind, name)
+            except ValueError: store.save_artifact(kind, value, artifact_id=name)
+            else:
+                if previous != value: raise ValueError('Existing evaluation bundle differs')
+            continue
         try:
             old = store.get_artifact(kind, name)
         except ValueError:

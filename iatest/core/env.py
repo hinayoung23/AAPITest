@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 import threading
+from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
@@ -31,6 +32,16 @@ def read_dotenv(root: Path) -> dict[str, str]:
             continue
         values[key] = unquote_env_value(value.strip())
     return values
+
+
+@contextmanager
+def environment_scope(root: Path):
+    """Select source-workspace credentials without mutating process variables."""
+    token = _ACTIVE_ROOT.set(root)
+    try:
+        yield
+    finally:
+        _ACTIVE_ROOT.reset(token)
 
 
 def load_dotenv(root: Path) -> None:

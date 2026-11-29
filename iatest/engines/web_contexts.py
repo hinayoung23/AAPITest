@@ -337,11 +337,35 @@ class BrowserContexts:
         )["sessionId"]
         self.pages[alias] = {"target": target_id, "session": session}
         self._session_call(session, "Page.enable")
-        self.select_context({"page": alias})
         if op == "open_page":
+            self.select_context({"page": alias})
             self.navigate(step["url"])
         else:
-            self.scope.check_browser(self.evaluate("location.href"))
+            from iatest.engines.browser_wait import wait_for_context
+
+            def committed_popup():
+                # Target metadata can advertise the requested URL before the
+                # popup's initial empty document has committed navigation.
+                frame = self._session_call(session, "Page.getFrameTree")["frameTree"]["frame"]
+                if frame.get("url", "") in {"", "about:blank"}:
+                    raise FrameNotReady("Popup has not committed yet")
+                self.scope.check_browser(frame["url"])
+                try:
+                    self.select_context({"page": alias})
+                    actual = self.evaluate("location.href")
+                except RuntimeError as exc:
+                    raise FrameNotReady("Popup context changed during navigation") from exc
+                if actual in {"", "about:blank"}:
+                    raise FrameNotReady("Popup has not committed yet")
+                self.scope.check_browser(actual)
+                if actual != step["url"]:
+                    raise ValueError("Popup navigated away from its expected URL")
+
+            wait_for_context(
+                self.control, committed_popup, FrameNotReady,
+                "Popup did not commit its expected URL within the page budget",
+                timeout=max(0, deadline - time.monotonic()),
+            )
         return {"page": alias, "url": step["url"]}
 
     def upload(self, step):

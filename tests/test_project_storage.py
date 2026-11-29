@@ -144,6 +144,36 @@ def test_files_are_authoritative_after_edit_delete_and_index_rebuild(tmp_path):
     assert store.plans() == []
 
 
+@pytest.mark.parametrize("namespace", ["testing", "mobile"])
+def test_existing_indexes_upgrade_path_lookup_without_rewriting_assets(tmp_path, namespace):
+    from iatest.data.project_storage import ProjectAssetIndex
+
+    index = ProjectAssetIndex(tmp_path, "suite", namespace)
+    store = EngineStore(tmp_path, "suite") if namespace == "testing" else MobileStore(tmp_path, "suite")
+    store.save_result(EngineResult("plan", "web" if namespace == "testing" else "android", run_id="history"))
+    # Simulate a cache created before the path index was introduced.
+    with sqlite3.connect(index.path) as conn:
+        conn.execute("drop index storage_files_path")
+        conn.execute("drop index runs_created_at")
+    before = {
+        path: (path.read_bytes(), path.stat().st_mtime_ns)
+        for path in (tmp_path / "projects/suite").rglob("*.json")
+    }
+    with index.connection() as conn:
+        query = conn.execute(
+            "explain query plan select key_json,signature from storage_files "
+            "where table_name=? and path=?", ("runs", "reports/web/run/result.json"),
+        ).fetchall()
+        assert any("storage_files_path" in row[3] for row in query)
+        query = conn.execute(
+            "explain query plan select created_at,content from runs "
+            "order by created_at desc limit 50"
+        ).fetchall()
+        assert any("runs_created_at" in row[3] for row in query)
+        assert all("TEMP B-TREE" not in row[3] for row in query)
+    assert {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in before} == before
+
+
 def test_invalid_manual_plan_does_not_fall_back_to_cached_plan(tmp_path):
     store = EngineStore(tmp_path, "suite")
     store.save_plan(plan())

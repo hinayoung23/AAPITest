@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from iatest.ai.llm_config import normalize_llm_base_url, normalize_llm_provider
+from iatest.ai.llm_config import MODEL_ROLES, normalize_llm_base_url, normalize_llm_provider
 from iatest.ai.provider import looks_like_api_key
 from iatest.core.files import atomic_write_text
 
@@ -16,12 +16,15 @@ def llm_role_from_form(root: Path, role: str, form: dict, existing: dict | None 
     base_url = normalize_llm_base_url(provider, base_url)
     raw_key = field(form, "api_key_env") or existing.get("api_key_env", "")
     mode = field(form, "credential_mode")
+    if mode == "secret" and not field(form, "api_key_env").strip():
+        raise ValueError("输入新凭据时不能为空")
     secret = mode == "secret" or (not mode and looks_like_api_key(raw_key))
-    reference = managed_key_name(role) if secret else raw_key.strip()
+    existing_reference = existing.get("api_key_env", "")
+    reference = managed_key_name(role, existing_reference) if secret else raw_key.strip()
     if enforce_trust and base_url and reference:
         from iatest.ai.connections import validate_connection
         validate_connection(root, base_url, reference)
-    api_key_env = normalize_api_key_ref(root, role, raw_key, secret=secret, explicit=bool(mode))
+    api_key_env = normalize_api_key_ref(root, role, raw_key, secret=secret, explicit=bool(mode), existing_reference=existing_reference)
     return {
         **existing,
         "enabled": bool(base_url and model and api_key_env),
@@ -50,18 +53,24 @@ def bounded_form_float(value: str, default: float, minimum: float, maximum: floa
     return max(minimum, min(maximum, parsed))
 
 
-def managed_key_name(role: str) -> str:
-    return {"master": "IATEST_MASTER_KEY", "case_generator": "IATEST_CASE_GENERATOR_KEY", "analyzer": "IATEST_ANALYZER_KEY"}.get(role, "IATEST_LLM_API_KEY")
+def managed_key_name(role: str, existing_reference: str = "") -> str:
+    spec = MODEL_ROLES.get(role)
+    if spec is None:
+        return "IATEST_LLM_API_KEY"
+    # Keep enrolled legacy references when updating an existing credential.
+    if existing_reference == spec["legacy_credential_env"]:
+        return existing_reference
+    return spec["credential_env"]
 
 
-def normalize_api_key_ref(root: Path, role: str, value: str, *, secret: bool = False, explicit: bool = False) -> str:
+def normalize_api_key_ref(root: Path, role: str, value: str, *, secret: bool = False, explicit: bool = False, existing_reference: str = "") -> str:
     stripped = value.strip()
     if not stripped:
         return ""
     if secret or (not explicit and looks_like_api_key(stripped)):
         if "\n" in stripped or "\r" in stripped:
             raise ValueError("API Key 不允许包含换行")
-        env_name = managed_key_name(role)
+        env_name = managed_key_name(role, existing_reference)
         write_env_value(root / ".env", env_name, stripped)
         return env_name
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", stripped):

@@ -1,4 +1,21 @@
+from importlib import import_module
+
 from iatest.engines.contracts import ExecutionPlan
+
+_VALIDATORS = {
+    "api": ("iatest.engines.api", "validate_api"),
+    "web": ("iatest.engines.web", "validate_web"),
+    "desktop": ("iatest.engines.desktop", "validate_desktop"),
+    "performance": ("iatest.engines.performance", "validate_performance"),
+    "client_performance": ("iatest.engines.client_performance", "validate_client"),
+    "remote": ("iatest.nodes.distributed", "validate_remote"),
+    "security": ("iatest.engines.security", "validate_security"),
+    "workflow": ("iatest.engines.workflow", "validate_workflow"),
+    "android": ("iatest.mobile.contracts", "validate_mobile_plan"),
+    "ios": ("iatest.mobile.contracts", "validate_mobile_plan"),
+    "agent": ("iatest.evaluation.service", "validate_agent_plan"),
+    **{kind: ("iatest.engines.checks", "validate_checks") for kind in ("data", "protocol", "accessibility")},
+}
 
 
 def validate_plan(plan: ExecutionPlan):
@@ -26,31 +43,8 @@ def validate_plan(plan: ExecutionPlan):
         from iatest.engines.data import materialize
 
         plan, _, _ = materialize(plan, preview=True)
-    from iatest.engines.api import validate_api
-    from iatest.engines.checks import validate_checks
-    from iatest.engines.client_performance import validate_client
-    from iatest.engines.desktop import validate_desktop
-    from iatest.engines.performance import validate_performance
-    from iatest.engines.security import validate_security
-    from iatest.engines.web import validate_web
-    from iatest.engines.workflow import validate_workflow
-    from iatest.mobile.contracts import validate_mobile_plan
-    from iatest.nodes.distributed import validate_remote
-
-    validators = {
-        "api": validate_api,
-        "web": validate_web,
-        "desktop": validate_desktop,
-        "performance": validate_performance,
-        "client_performance": validate_client,
-        "remote": validate_remote,
-        "security": validate_security,
-        "workflow": validate_workflow,
-        "android": validate_mobile_plan,
-        "ios": validate_mobile_plan,
-        **{kind: validate_checks for kind in ("data", "protocol", "accessibility")},
-    }
-    validators[plan.kind](plan)
+    module, name = _VALIDATORS[plan.kind]
+    getattr(import_module(module), name)(plan)
     if "allowed_origins" in plan.spec:
         from iatest.core.sandbox import origin
 

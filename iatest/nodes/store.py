@@ -191,6 +191,7 @@ class ControllerStore:
                                 "protocol",
                                 "accessibility",
                                 "desktop",
+                                "agent",
                             ]
                         },
                     },
@@ -292,6 +293,9 @@ class ControllerStore:
         validate_plan(ExecutionPlan.from_dict(plan))
         plan = copy.deepcopy(plan)
         for child in plan_tree(plan):
+            if child['kind'] == 'agent':
+                from iatest.evaluation.remote import bind_plan
+                bind_plan(self.root, self.project, child)
             if child["kind"] == "client_performance" and "measurement" in child["spec"]:
                 binding = child["spec"]["measurement"]
                 asset = EngineStore(self.root, self.project).get_artifact(

@@ -143,6 +143,7 @@ def test_capabilities_and_storage(root):
         "protocol",
         "accessibility",
         "desktop",
+        "agent",
     }
     for value in [float("nan"), float("inf")]:
         with pytest.raises(ValueError):

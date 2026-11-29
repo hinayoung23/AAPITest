@@ -110,7 +110,7 @@ class HTTPExecutor:
         self.client.close()
 
     def request(
-        self, spec: dict, *, headers: dict | None = None, max_bytes: int = 1048576
+        self, spec: dict, *, headers: dict | None = None, max_bytes: int = 1048576, before_dispatch=None
     ) -> dict:
         validate(spec, REQUEST_SCHEMA)
         url = spec["url"]
@@ -151,6 +151,8 @@ class HTTPExecutor:
                     raise
             remaining = self.control.remaining()
             timeout = min(float(spec.get("timeout_seconds", 10)), remaining or 30)
+            if before_dispatch is not None:
+                before_dispatch()
             with self.client.stream(
                 method, url, headers=request_headers, timeout=timeout, **body
             ) as response:

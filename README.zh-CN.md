@@ -21,16 +21,18 @@ IATest 把业务目标连接为真实界面操作、独立回放和可复用测�
 
 通过本地 Web 控制台或 CLI 使用。目标、用例、计划、规则和指标资料统一管理；原始断言与证据和 AI 解读分别呈现。
 
-2.1.1 加固控制台会话、凭据发送目标和配置并发更新，补充明确的检查计数与发布质量门禁。升级前请阅读[2.1.1 说明](docs/releases/2.1.1.md)和[控制台安全指南](docs/guides/console-security.md)。[2.1.0](docs/releases/2.1.0.md) 引入的文件资产布局保持兼容。
+2.2.0 新增独立的[外部 Agent 评测控制台模块](docs/guides/agent-evaluation.md)：任务与工具验证、AI 数据集和有来源的指标模板、周期更新，以及通过 `iatest eval` 运行并发与长时会话。
 
-![从目标、观察探索、独立回放到资产和证据的工作流](https://raw.githubusercontent.com/hinayoung23/IATest/v2.1.1/docs/assets/workflow.svg)
+2.2.0 同时提供结构化导入与模板下载，优化启动与结果存储，并统一主控、测试准备、复盘分析三个模型的职责。升级前请阅读[2.2.0 说明](docs/releases/2.2.0.md)、[三模型分工](docs/guides/model-roles.md)和[控制台安全指南](docs/guides/console-security.md)。已有项目文件和凭据引用继续兼容。
+
+![从目标、观察探索、独立回放到资产和证据的工作流](https://raw.githubusercontent.com/hinayoung23/IATest/v2.2.0/docs/assets/workflow.svg)
 
 ## 快速开始
 
 需要 **Python 3.11+**。浏览器、手机和桌面测试按目标另行准备环境。
 
 ```sh
-python -m pip install "iatest-framework==2.1.1"
+python -m pip install "iatest-framework==2.2.0"
 mkdir my-tests
 cd my-tests
 iatest init --project demo
@@ -102,6 +104,7 @@ iatest test reports --project demo
 | 性能 | HTTP/事务负载、协议会话、局域网节点与客户端指标门禁 | 授权测试环境、有限负载和兼容采集器 |
 | 安全与无障碍 | 明确授权检查、规则扫描、自动检查及人工复核 | 声明范围、身份和必要人工证据 |
 | 数据与协议 | SQLite/PostgreSQL/MySQL 只读数据、质量检查、WebSocket、MQTT、结构化 gRPC | 对应数据源/服务；网络数据库可选依赖 |
+| 外部 Agent | 完整任务、工具与证据评测；可复用数据集、有来源指标、并发与长时会话 | 已登记 HTTP 或本地目标；评分 SDK 为可选依赖 |
 | 业务流程 | 类型化依赖、并发、清理、资源所有权、远程节点和版本任务 | 已保存计划、明确节点及资源配置 |
 
 ```sh
@@ -115,8 +118,8 @@ iatest mobile doctor
 ### 可选依赖
 
 ```sh
-python -m pip install "iatest-framework[database]==2.1.1"
-python -m pip install "iatest-framework[hid]==2.1.1"
+python -m pip install "iatest-framework[database]==2.2.0"
+python -m pip install "iatest-framework[hid]==2.2.0"
 ```
 
 `database` 提供 PostgreSQL/MySQL 驱动与 SQL 授权检查；`hid` 提供可选 HID 中文输入所需拼音支持。这些依赖不会安装浏览器、Android SDK、Xcode 或外接硬件。

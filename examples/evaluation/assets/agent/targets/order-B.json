@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "order-B",
+  "version": "agent-revision-B",
+  "adapter": "http_standard",
+  "capabilities": {
+    "multi_turn": true,
+    "async_run": true,
+    "tool_events": true,
+    "controlled_tools": true,
+    "usage": true,
+    "cancel": true,
+    "session_cleanup": true,
+    "request_idempotency": true,
+    "request_lookup": true
+  },
+  "endpoint": {
+    "base_url": "https://order-b.example.test",
+    "api_prefix": "/v1/eval"
+  },
+  "auth": {
+    "connection_ref": "order-b-connection"
+  },
+  "remote_identity": {
+    "agent_id": "order-agent",
+    "agent_version": "agent-revision-B"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1, "id": "vendor-async", "version": "1", "adapter": "http_mapping",
+  "endpoint": {"base_url": "http://127.0.0.1:8080"}, "auth": {"connection_ref": "vendor-async"},
+  "capabilities": {"async_run": true, "multi_turn": true, "cancel": true, "session_cleanup": true, "request_idempotency": true, "request_lookup": true},
+  "mapping": {
+    "mode": "async", "poll_interval_seconds": 0.5,
+    "start": {"method": "POST", "path": "/jobs", "request": {"key": {"$from": "request.request_id"}, "text": {"$from": "input.text"}}},
+    "status": {"method": "GET", "path": "/jobs/{remote.run_id}"},
+    "message": {"method": "POST", "path": "/jobs/{remote.run_id}/messages", "request": {"key": {"$from": "request.request_id"}, "input_id": {"$from": "request.input_request_id"}, "text": {"$from": "input.text"}}},
+    "lookup": {"method": "GET", "path": "/requests/{request.request_id}"},
+    "cancel": {"method": "POST", "path": "/jobs/{remote.run_id}/cancel"},
+    "cleanup": {"method": "DELETE", "path": "/sessions/{remote.session_id}"},
+    "response": {"run_id": "/id", "request_id": "/key", "status": "/state", "snapshot_seq": "/version", "text": "/answer", "remote_session_id": "/conversation", "input_request": "/question", "status_map": {"pending": "queued", "working": "running", "ask": "awaiting_input", "done": "completed", "error": "failed", "stopped": "cancelled"}}
+  }
+}

@@ -289,6 +289,8 @@
       if (cancel) {
         cancel.hidden = !active;
         cancel.querySelector('[name="task_id"]').value = task.id;
+        var returnTo = cancel.querySelector('[name="return_to"]');
+        if (returnTo) returnTo.value = window.location.pathname + window.location.search;
         cancel.querySelector('button').disabled = !!task.cancel_requested;
       }
       if (status) status.textContent = task.status === 'queued' ? tr('status.queued') : (task.status === 'running' ? tr('status.running') : (task.status === 'completed' ? tr('status.completed') : tr('status.failed')));

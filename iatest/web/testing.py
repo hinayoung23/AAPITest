@@ -662,6 +662,9 @@ def render_testing(root, project, parsed):
     query = parse_qs(parsed.query)
     manual = query.get("method") == ["manual"]
     tab = query.get("tab", ["catalog"])[0]
+    if tab == "agent":
+        from iatest.web.evaluation import render_evaluation
+        return render_evaluation(root, project, parsed)
     tabs = (*FEATURES, *FEATURE_AREAS)
     if tab not in tabs:
         return render_catalog(root, project, parsed)
@@ -674,7 +677,7 @@ def render_testing(root, project, parsed):
     render_page = page
     def page(root, project, title, body):
         return render_page(root, project, feature_title(tab), body, area=area)
-    navigation = testing_navigation(project,tab,manual=manual,platform=(query.get("platform") or [""])[0]) if area == "testing" else area_links(project,area,tab)
+    navigation = testing_navigation(project,tab,manual=manual,platform=(query.get("platform") or [""])[0]) if area == "testing" else area_links(project,area,"/testing?" + urlencode({"tab": tab}))
     from iatest.web.goal_workspace import (
         creation_modes,
         render_goal_workspace,
@@ -699,12 +702,15 @@ def render_testing(root, project, parsed):
         for kind, capability in (
             create_engine_registry(root, project).capabilities().items()
         ):
+            if kind == "agent":
+                continue
             from iatest.web.workspace import text
             status = text("工具可用", "Available") if capability.get("available") is True else text("请检查环境要求", "Check environment requirements")
             title = feature_title(kind) if kind in FEATURES else kind
             body += f'<section><h2>{esc(title)}</h2><p class="badge">{esc(status)}</p><details><summary>{esc(tr("details"))}</summary><pre data-i18n-skip>{esc(json.dumps(capability, ensure_ascii=False, indent=2))}</pre></details></section>'
     elif tab == "runs":
-        for run in store.runs():
+        runs = store.runs(exclude_kinds=("agent",))
+        for run in runs:
             verdict = run["verdict"]
             body += f'<section data-run-id="{esc(run["run_id"])}" data-plan-id="{esc(run["plan_id"])}"><div class="section-head"><h2>{esc(run["plan_id"])}</h2><span class="testing-verdict" data-verdict="{esc(verdict)}">{esc(tr(verdict) if verdict in _COPY else verdict)}</span></div><p>{esc(tr(run["kind"]) if run["kind"] in _COPY else run["kind"])} · {esc(tr(run["lifecycle"]) if run["lifecycle"] in _COPY else run["lifecycle"])} · {esc(run["created_at"])}</p>'
             if run.get("error"):
@@ -732,7 +738,7 @@ def render_testing(root, project, parsed):
                     else:
                         body += f'<a href="{esc(url)}" target="_blank" rel="noreferrer"><img class="testing-evidence" src="{esc(url)}" alt="{esc(tr("details"))}" loading="lazy"></a>'
             body += f"<details><summary>{esc(tr('details'))}</summary><pre data-i18n-skip>{esc(json.dumps(run, ensure_ascii=False, indent=2))}</pre></details></section>"
-        if not store.runs(1):
+        if not runs:
             body += f"<section>{esc(tr('empty'))}</section>"
     else:
         plans = [p for p in store.plans() if p["kind"] == tab]

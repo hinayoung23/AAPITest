@@ -1,32 +1,36 @@
+from importlib import import_module
 from pathlib import Path
 
-from iatest.engines.api import APIEngine
-from iatest.engines.checks import ChecksEngine
-from iatest.engines.client_performance import ClientPerformanceEngine
 from iatest.engines.contracts import EngineRegistry
-from iatest.engines.desktop import DesktopEngine
-from iatest.engines.performance import PerformanceEngine
-from iatest.engines.security import SecurityEngine
-from iatest.engines.web import WebEngine
-from iatest.engines.workflow import WorkflowEngine
-from iatest.mobile.runtime import MobileEngine
-from iatest.nodes.distributed import RemoteEngine
+
+_ENGINES = {
+    "api": ("iatest.engines.api", "APIEngine"),
+    "web": ("iatest.engines.web", "WebEngine"),
+    "desktop": ("iatest.engines.desktop", "DesktopEngine"),
+    "performance": ("iatest.engines.performance", "PerformanceEngine"),
+    "client_performance": ("iatest.engines.client_performance", "ClientPerformanceEngine"),
+    "remote": ("iatest.nodes.distributed", "RemoteEngine"),
+    "security": ("iatest.engines.security", "SecurityEngine"),
+    "android": ("iatest.mobile.runtime", "MobileEngine"),
+    "ios": ("iatest.mobile.runtime", "MobileEngine"),
+    "workflow": ("iatest.engines.workflow", "WorkflowEngine"),
+    "agent": ("iatest.engines.agent", "AgentEvalEngine"),
+    **{kind: ("iatest.engines.checks", "ChecksEngine") for kind in ("data", "protocol", "accessibility")},
+}
 
 
 def create_engine_registry(root: Path, project: str) -> EngineRegistry:
     registry = EngineRegistry()
-    registry.register("api", APIEngine(root, project))
-    registry.register("web", WebEngine(root, project))
-    registry.register("desktop", DesktopEngine(root, project))
-    registry.register("performance", PerformanceEngine(root, project))
-    registry.register(
-        "client_performance", ClientPerformanceEngine(root, project, registry)
-    )
-    registry.register("remote", RemoteEngine(root, project))
-    registry.register("security", SecurityEngine(root, project))
-    for platform in ("android", "ios"):
-        registry.register(platform, MobileEngine(root, project, platform))
-    registry.register("workflow", WorkflowEngine(root, project, registry))
-    for kind in ("data", "protocol", "accessibility"):
-        registry.register(kind, ChecksEngine(root, project, kind))
+    def create(kind):
+        module, name = _ENGINES[kind]
+        engine = getattr(import_module(module), name)
+        extra = (
+            (registry,) if kind in {"workflow", "client_performance"}
+            else (kind,) if kind in {"android", "ios", "data", "protocol", "accessibility"}
+            else ()
+        )
+        return engine(root, project, *extra)
+
+    for kind in _ENGINES:
+        registry.register_factory(kind, lambda kind=kind: create(kind))
     return registry

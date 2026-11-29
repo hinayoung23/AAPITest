@@ -13,6 +13,7 @@ from iatest.core.observability import traced
 
 DEFAULT_STREAM_IDLE_TIMEOUT_SECONDS = 180
 MODEL_HTTP_ATTEMPTS = ContextVar("iatest_model_http_attempts", default=0)
+MODEL_REQUEST_ATTEMPT_LIMIT = ContextVar('iatest_model_request_attempt_limit', default=3)
 
 
 def usage_count(value: Any) -> int:
@@ -712,8 +713,9 @@ def post_anthropic_stream(
 
 def post_json(endpoint: str, payload: dict[str, Any], headers: dict[str, str], timeout: int | None = 60) -> dict[str, Any]:
     last_error: Exception | None = None
+    attempts = MODEL_REQUEST_ATTEMPT_LIMIT.get()
     with httpx.Client(timeout=timeout) as client:
-        for attempt in range(3):
+        for attempt in range(attempts):
             check_task_deadline()
             try:
                 MODEL_HTTP_ATTEMPTS.set(MODEL_HTTP_ATTEMPTS.get() + 1)
@@ -734,7 +736,7 @@ def post_json(endpoint: str, payload: dict[str, Any], headers: dict[str, str], t
                 last_error = exc
             except httpx.TimeoutException as exc:
                 raise RuntimeError(timeout_message(timeout)) from exc
-            if attempt < 2:
+            if attempt < attempts - 1:
                 time.sleep(0.5 * (2**attempt))
     if isinstance(last_error, httpx.HTTPStatusError):
         raise RuntimeError(http_status_error_message(last_error)) from last_error

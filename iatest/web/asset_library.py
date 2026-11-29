@@ -492,6 +492,10 @@ def render_asset_library(root, project, parsed):
 
     query = parse_qs(parsed.query)
     category = (query.get("category") or [""])[0]
+    if category == "agent":
+        from iatest.web.evaluation import render_evaluation
+
+        return render_evaluation(root, project, parsed)
     if category not in CATEGORY_COPY:
         category = ""
     role = (query.get("role") or [""])[0]
@@ -505,8 +509,13 @@ def render_asset_library(root, project, parsed):
     if role not in available_roles:
         role = ""
     assets = catalog_assets(root, project)
-    body = area_links(project, "assets", "plans" if plans_only else "/assets")
     selected = (query.get("asset") or [""])[0]
+    if any(a["key"] == selected and a["category"] == "agent" for a in assets):
+        from iatest.web.evaluation import render_evaluation
+
+        return render_evaluation(root, project, parsed)
+    assets = [asset for asset in assets if asset["category"] != "agent"]
+    body = area_links(project, "assets", "/assets?view=plans" if plans_only else "/assets")
     if selected:
         asset = next((a for a in assets if a["key"] == selected), None)
         body += (

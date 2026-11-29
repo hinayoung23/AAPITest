@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "order-compare",
+  "version": "1.1",
+  "dataset_ref": "assets/agent/datasets/orders-v1.json",
+  "target_refs": [
+    "assets/agent/targets/order-A.json",
+    "assets/agent/targets/order-B.json"
+  ],
+  "case_ids": [
+    "ORDER-001",
+    "ORDER-002"
+  ],
+  "trials": 5,
+  "concurrency": 2,
+  "trial_budget": {
+    "timeout_ms": 60000,
+    "max_tool_calls": 6,
+    "requested_max_tokens": 12000
+  },
+  "judge": {
+    "mode": "off"
+  },
+  "gates": {
+    "success_rate_min": 0.9,
+    "all_repeats_pass_rate_min": 0.8,
+    "critical_violations_max": 0,
+    "required_evidence_coverage_min": 0.98,
+    "critical_metric_unknown_max": 0
+  },
+  "purpose": "release_gate",
+  "evaluation_mode": "active",
+  "run_budget": {
+    "timeout_seconds": 1800,
+    "max_requests": 2000,
+    "max_evidence_bytes": 67108864
+  },
+  "metric_template_ref": "assets/agent/metric-templates/agent-core-v1.json"
+}

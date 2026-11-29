@@ -70,6 +70,17 @@ class EngineStore:
     def save_result(self, result: EngineResult) -> str:
         result.run_id = result.run_id or "test-" + uuid.uuid4().hex[:20]
         with self.connection() as conn:
+            if result.kind == "agent":
+                from iatest.evaluation.contracts import digest
+                row = conn.execute("select content from runs where id=?", (identifier(result.run_id),)).fetchone()
+                if row:
+                    previous = json.loads(row[0])
+                    # File-backed index rebuilds add the storage timestamp. It is
+                    # index metadata, outside the immutable EngineResult contract.
+                    previous.pop('created_at', None)
+                    if digest(previous) != digest(redact(asdict(result))):
+                        raise ValueError("Cannot overwrite immutable external evaluation result")
+                    return result.run_id
             conn.execute(
                 "insert or replace into runs values(?,?,?)",
                 (
@@ -82,15 +93,24 @@ class EngineStore:
             )
         return result.run_id
 
-    def runs(self, limit: int = 50) -> list[dict]:
+    def runs(self, limit: int = 50, *, kind: str = "", exclude_kinds: tuple[str, ...] = ()) -> list[dict]:
+        limit = max(1, min(200, limit))
+        filtered = bool(kind or exclude_kinds)
         with self.connection() as conn:
-            return [
-                {**json.loads(r[1]), "created_at": r[0]}
-                for r in conn.execute(
-                    "select created_at,content from runs order by created_at desc limit ?",
-                    (max(1, min(200, limit)),),
-                )
-            ]
+            rows = conn.execute(
+                "select created_at,content from runs order by created_at desc"
+                + ("" if filtered else " limit ?"),
+                () if filtered else (limit,),
+            )
+            results = []
+            for created, content in rows:
+                value = json.loads(content)
+                if value.get("kind") in exclude_kinds or (kind and value.get("kind") != kind):
+                    continue
+                results.append({**value, "created_at": created})
+                if len(results) >= limit:
+                    break
+            return results
 
     def get_result(self, run_id: str) -> dict:
         with self.connection() as conn:
@@ -109,7 +129,29 @@ class EngineStore:
         value = {**value, "id": artifact_id}
         from iatest.engines.data import redact_asset
 
-        encoded = json.dumps(redact_asset(value), ensure_ascii=False, allow_nan=False)
+        if kind == "campaign" and value.get("agent_manifests"):
+            from iatest.evaluation.contracts import validate_asset, digest
+            manifests = value["agent_manifests"]
+            for manifest in manifests.values():
+                for entry in manifest["assets"].values():
+                    validate_asset(entry["kind"], entry["value"])
+                    if digest(entry["value"]) != entry["sha256"]:
+                        raise ValueError("Campaign Agent snapshot digest differs")
+            safe = redact_asset({key: child for key, child in value.items() if key != "agent_manifests"})
+            encoded = json.dumps({**safe, "agent_manifests": manifests}, ensure_ascii=False, allow_nan=False)
+        elif kind == 'agent_bundle':
+            from iatest.evaluation.remote import verify_bundle
+            verify_bundle(value, require_current=False)
+            encoded = json.dumps(value, ensure_ascii=False, allow_nan=False)
+        elif kind.startswith("agent_"):
+            # Evaluation assets contain policy words such as authorization="read"
+            # and private oracles. Generic secret-key masking changes their meaning.
+            # Connection schemas admit references only; reports are separately redacted.
+            from iatest.evaluation.contracts import validate_asset
+            validate_asset(kind.removeprefix("agent_"), value)
+            encoded = json.dumps(value, ensure_ascii=False, allow_nan=False)
+        else:
+            encoded = json.dumps(redact_asset(value), ensure_ascii=False, allow_nan=False)
         if len(encoded.encode()) > 4 * 1024 * 1024:
             raise ValueError("Artifact exceeds 4 MiB")
         with self.connection() as conn:

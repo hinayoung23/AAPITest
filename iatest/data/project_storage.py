@@ -42,6 +42,7 @@ TYPE_DIRS = {
         "workflow",
         "remote",
         "shared",
+        "agent",
     )
 }
 TYPE_DIRS["client_performance"] = "performance/client"
@@ -63,6 +64,10 @@ ARTIFACT_GROUPS = {
     "ios_calibration": "calibrations",
     "app": "applications",
 }
+from iatest.evaluation.contracts import GROUPS as AGENT_GROUPS
+
+ARTIFACT_TYPES.update({"agent_" + key: "agent" for key in AGENT_GROUPS})
+ARTIFACT_GROUPS.update({"agent_" + key: group for key, group in AGENT_GROUPS.items()})
 INTERNAL_ARTIFACTS = {
     "node_attempt",
     "node_bundle",
@@ -114,6 +119,12 @@ def _read(path):
 
 
 def _validate_content(table, kind, value):
+    if table == 'artifacts' and kind == 'agent_bundle':
+        from iatest.evaluation.remote import verify_bundle
+        verify_bundle(value, require_current=False)
+    elif table == "artifacts" and kind.startswith("agent_"):
+        from iatest.evaluation.contracts import validate_asset
+        validate_asset(kind.removeprefix("agent_"), value)
     if table == "artifacts":
         _identifier(value.get("id"))
     elif table == "case_assets":
@@ -311,6 +322,8 @@ class ProjectAssetIndex:
             """)
         conn.executescript("""
             create table if not exists storage_files(table_name text,key_json text,path text,signature text,primary key(table_name,key_json));
+            create index if not exists storage_files_path on storage_files(table_name,path);
+            create index if not exists runs_created_at on runs(created_at desc);
             create table if not exists storage_transactions(id text primary key);
         """)
 
@@ -573,6 +586,8 @@ class ProjectAssetIndex:
                     for p in (base / "artifacts").glob("*/*.json")
                 )
                 for artifact, group in ARTIFACT_GROUPS.items():
+                    if artifact.startswith("agent_") and kind != "agent":
+                        continue
                     pattern = "*/goal.json" if artifact == "ui_case" else "*.json"
                     files.extend(
                         ("artifacts", p, artifact) for p in (base / group).glob(pattern)

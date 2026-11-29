@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "order-arrival-v1",
+  "version": "1.0",
+  "workload_kind": "stress_recovery",
+  "mode": "open_loop",
+  "evaluation_mode": "active",
+  "purpose": "release_gate",
+  "dataset_ref": "assets/agent/datasets/orders-v1.json",
+  "metric_template_ref": "assets/agent/metric-templates/agent-core-v1.json",
+  "target_refs": [
+    "assets/agent/targets/order-A.json"
+  ],
+  "case_ids": [
+    "ORDER-001",
+    "ORDER-002"
+  ],
+  "seed": 42,
+  "case_selection": "frozen_case_weights",
+  "session_policy": "isolated_per_trial",
+  "phases": [
+    {
+      "id": "warmup",
+      "duration_seconds": 60,
+      "tasks_per_second": 0.2,
+      "measurement": false
+    },
+    {
+      "id": "step",
+      "duration_seconds": 120,
+      "tasks_per_second": 1,
+      "measurement": true
+    },
+    {
+      "id": "spike",
+      "duration_seconds": 120,
+      "tasks_per_second": 3,
+      "measurement": true
+    },
+    {
+      "id": "recovery",
+      "duration_seconds": 180,
+      "tasks_per_second": 0.2,
+      "measurement": true
+    }
+  ],
+  "max_inflight_remote": 16,
+  "trial_budget": {
+    "timeout_ms": 60000,
+    "max_tool_calls": 6,
+    "requested_max_tokens": 12000
+  },
+  "chunk": {
+    "admission_seconds": 300,
+    "max_trials": 10000,
+    "plan_budget": {
+      "timeout_seconds": 900,
+      "max_requests": 100000,
+      "max_evidence_bytes": 67108864
+    }
+  },
+  "session_budget": {
+    "timeout_seconds": 1200,
+    "max_trials": 10000,
+    "max_tool_attempts": 60000,
+    "max_http_requests": 200000,
+    "max_evidence_bytes": 268435456
+  },
+  "capture": {
+    "max_trial_bytes": 65536,
+    "window_seconds": 300,
+    "preserve_required_evidence": true
+  },
+  "judging": {
+    "mode": "off",
+    "sample_rate": 0
+  },
+  "stop": {
+    "on_critical_violation": true,
+    "max_consecutive_target_error_windows": 3,
+    "max_schedule_lag_ms": 2000,
+    "drain_timeout_seconds": 120
+  },
+  "gates": {
+    "min_cohort_success_rate": 0.9,
+    "min_required_evidence_coverage": 0.98,
+    "critical_violations_max": 0,
+    "critical_metric_unknown_max": 0,
+    "min_measurement_coverage": 0.99,
+    "continuity_required": false,
+    "max_target_timeout_rate": 0.05,
+    "max_p95_completed_ms": 30000,
+    "max_local_drop_rate": 0.01
+  },
+  "queue": {
+    "capacity": 0,
+    "overflow": "dropped_local"
+  }
+}

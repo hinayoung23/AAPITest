@@ -1,6 +1,6 @@
 id: context_curator
-version: "1.1"
-mission: 审查经验候选的复用价值、重复、冲突和可信度，形成治理建议。
+version: "1.2"
+mission: 由主控模型结合质量评审证据，治理经验候选的复用、重复、冲突、可信度与采用决策。
 model_role: master
 input_contract: ContextGovernanceTask
 output_contract: ContextDecision[]

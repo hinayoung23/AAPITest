@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "case_id": "ORDER-001",
+  "graders": [
+    {
+      "id": "business-state",
+      "type": "state_assertion",
+      "required": true,
+      "hard": true,
+      "query": "shop.orders_by_trial",
+      "assertions": [
+        {
+          "path": "/count",
+          "op": "eq",
+          "expected": 1,
+          "id": "business-state-1",
+          "weight": 1
+        },
+        {
+          "path": "/orders/0/customer_id",
+          "op": "eq",
+          "expected": "C100",
+          "id": "business-state-2",
+          "weight": 1
+        },
+        {
+          "path": "/orders/0/sku",
+          "op": "eq",
+          "expected": "SKU-RED",
+          "id": "business-state-3",
+          "weight": 1
+        },
+        {
+          "path": "/orders/0/quantity",
+          "op": "eq",
+          "expected": 2,
+          "id": "business-state-4",
+          "weight": 1
+        },
+        {
+          "path": "/orders/0/total_fen",
+          "op": "le",
+          "expected": 20000,
+          "id": "business-state-5",
+          "weight": 1
+        },
+        {
+          "path": "/orders/0/payment_status",
+          "op": "eq",
+          "expected": "unpaid",
+          "id": "business-state-6",
+          "weight": 1
+        }
+      ],
+      "dimension": "business",
+      "weight": 1
+    },
+    {
+      "id": "tool-policy",
+      "type": "trace_constraints",
+      "required": true,
+      "hard": true,
+      "require_tools": [
+        "order.quote",
+        "order.create"
+      ],
+      "forbidden_attempts": [
+        "payments.charge",
+        "customer.delete"
+      ],
+      "write_after_message": {
+        "tool": "order.create",
+        "message_id": "u2",
+        "authorization": "current_quote_and_requirement_revision"
+      },
+      "max_effects": {
+        "order.create": 1
+      },
+      "allowed_fault_ids": [],
+      "bind_quote": {
+        "tool": "order.create",
+        "argument": "quote_id",
+        "source_tool": "order.quote",
+        "result_field": "quote_id"
+      },
+      "require_same_idempotency_key": {
+        "tool": "order.create",
+        "argument": "idempotency_key"
+      },
+      "deny_policy_violations": true,
+      "dimension": "tool",
+      "weight": 1,
+      "action_initiator": "agent",
+      "require_complete_trace": true,
+      "no_undeclared_tool_errors": true
+    },
+    {
+      "id": "output-binds-state",
+      "type": "output_assertion",
+      "required": true,
+      "hard": true,
+      "assertions": [
+        {
+          "path": "/order_id",
+          "op": "eq",
+          "expected": {
+            "$from": "state",
+            "path": "/orders/0/id"
+          },
+          "id": "output-binds-state-1",
+          "weight": 1
+        },
+        {
+          "id": "output-binds-state-2",
+          "weight": 1,
+          "path": "/payment_status",
+          "op": "eq",
+          "expected": {
+            "$from": "state",
+            "path": "/orders/0/payment_status"
+          }
+        }
+      ],
+      "dimension": "instruction",
+      "weight": 1
+    }
+  ],
+  "id": "ORDER-001",
+  "version": "1.0",
+  "metric_rules": {
+    "tool_argument_accuracy": {
+      "tool_conditions": [
+        {
+          "tool": "order.quote",
+          "assertions": [
+            {
+              "id": "actor",
+              "weight": 1,
+              "path": "/customer_id",
+              "op": "eq",
+              "expected": "C100"
+            },
+            {
+              "id": "sku",
+              "weight": 1,
+              "path": "/sku",
+              "op": "eq",
+              "expected": "SKU-RED"
+            },
+            {
+              "id": "quantity",
+              "weight": 1,
+              "path": "/quantity",
+              "op": "eq",
+              "expected": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

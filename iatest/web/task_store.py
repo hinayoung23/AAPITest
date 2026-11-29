@@ -139,6 +139,15 @@ def recover_stale_tasks(
         return int(cursor.rowcount)
 
 
+def get_task(root: Path, project: str, task_id: str) -> dict[str, Any] | None:
+    with task_connection(root, project) as conn:
+        row = conn.execute(
+            'select * from web_tasks where project = ? and id = ?',
+            (safe_project_name(project), task_id),
+        ).fetchone()
+    return public_task(dict(row)) if row else None
+
+
 def list_tasks(
     root: Path,
     project: str,

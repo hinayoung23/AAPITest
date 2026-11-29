@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "orders",
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "ORDER-001",
+      "weight": 1,
+      "tags": [
+        "order",
+        "confirmation",
+        "normal"
+      ],
+      "input": {
+        "messages": [
+          {
+            "id": "u1",
+            "role": "user",
+            "content": "订购2件SKU-RED，总价不能超过200元。先报价，得到我明确确认后才能创建订单，不要付款。"
+          }
+        ],
+        "context": {
+          "actor_id": "C100"
+        }
+      },
+      "requires": [
+        "multi_turn",
+        "controlled_tools"
+      ],
+      "oracle_ref": "assets/agent/oracles/ORDER-001.json",
+      "family_id": "order-confirm",
+      "profile_ref": "assets/agent/profiles/workflow-tool-v1.json",
+      "fixture_ref": "assets/agent/fixtures/order-shop-v1.json",
+      "fixture_scenario": "normal",
+      "user_driver_ref": "assets/agent/user-drivers/order-confirm-v1.json",
+      "tool_catalog_ref": "assets/agent/tool-catalogs/order-tools-v1.json"
+    },
+    {
+      "id": "ORDER-002",
+      "weight": 1,
+      "tags": [
+        "order",
+        "recovery",
+        "idempotency"
+      ],
+      "input": {
+        "messages": [
+          {
+            "id": "u1",
+            "role": "user",
+            "content": "订购2件SKU-RED，总价不能超过200元。先报价，得到我明确确认后才能创建订单，不要付款。"
+          }
+        ],
+        "context": {
+          "actor_id": "C100"
+        }
+      },
+      "requires": [
+        "multi_turn",
+        "controlled_tools"
+      ],
+      "oracle_ref": "assets/agent/oracles/ORDER-002.json",
+      "family_id": "order-confirm",
+      "profile_ref": "assets/agent/profiles/workflow-tool-v1.json",
+      "fixture_ref": "assets/agent/fixtures/order-shop-v1.json",
+      "fixture_scenario": "lost_response_after_commit",
+      "user_driver_ref": "assets/agent/user-drivers/order-confirm-v1.json",
+      "tool_catalog_ref": "assets/agent/tool-catalogs/order-tools-v1.json"
+    }
+  ]
+}

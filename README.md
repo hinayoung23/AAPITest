@@ -21,16 +21,18 @@ IATest turns a business goal into an observed UI journey, independent replay and
 
 Use the local Web console or CLI. Keep goals, cases, plans, rules and measurement assets together. Review original assertions and evidence alongside any AI explanation.
 
-Version 2.1.1 hardens console sessions, credential destinations and configuration updates, and adds explicit assessment counts and release quality gates. Read the [upgrade notes](docs/releases/2.1.1.md) and [console security guide](docs/guides/console-security.md). The file asset layout introduced in [2.1.0](docs/releases/2.1.0.md) remains compatible.
+Version 2.2.0 adds a dedicated console module for [external Agent evaluation](docs/guides/agent-evaluation.md): task and tool verification, AI-generated datasets and sourced metric templates, scheduled source updates, and bounded concurrent/soak sessions through `iatest eval`.
 
-![IATest workflow: goal, exploration, independent replay, reusable assets and results](https://raw.githubusercontent.com/hinayoung23/IATest/v2.1.1/docs/assets/workflow.svg)
+Version 2.2.0 also adds structured evaluation imports and downloadable templates, improves startup and result storage, and clarifies the primary, preparation and retrospective model roles. Read the [release and upgrade notes](docs/releases/2.2.0.md), [model roles](docs/guides/model-roles.md) and [console security guide](docs/guides/console-security.md). Existing project files and credential references remain compatible.
+
+![IATest workflow: goal, exploration, independent replay, reusable assets and results](https://raw.githubusercontent.com/hinayoung23/IATest/v2.2.0/docs/assets/workflow.svg)
 
 ## Quick start
 
 Requires **Python 3.11+**. Extra tools depend on the target you test.
 
 ```sh
-python -m pip install "iatest-framework==2.1.1"
+python -m pip install "iatest-framework==2.2.0"
 mkdir my-tests
 cd my-tests
 iatest init --project demo
@@ -104,6 +106,7 @@ Project assets follow `projects/<project>/assets/<test-type>/`: API, Web, deskto
 | Performance | HTTP/transaction load, protocol sessions, LAN workers and client metric gates | Authorized environment, bounded load and compatible collectors |
 | Security & accessibility | Explicit authorization checks, rule-driven scans, automated accessibility checks and human review | Declared scope, identities and relevant review evidence |
 | Data & protocols | Read-only SQLite/PostgreSQL/MySQL, data quality, WebSocket, MQTT and structured gRPC | Authorized sources/services; optional database drivers |
+| External Agents | Task, tool and evidence evaluation; reusable datasets, sourced metrics, concurrent and soak sessions | Enrolled HTTP or local targets; optional grading SDKs |
 | Business workflows | Typed dependencies, concurrency, cleanup, resource ownership, remote nodes and release suites | Saved plans and explicit node/resource configuration |
 
 ```sh
@@ -118,10 +121,10 @@ Platform support has specific boundaries. Safari uses an explicit navigation-onl
 
 ```sh
 # PostgreSQL/MySQL drivers and SQL authorization checks
-python -m pip install "iatest-framework[database]==2.1.1"
+python -m pip install "iatest-framework[database]==2.2.0"
 
 # Pinyin support for the optional HID Chinese-input channel
-python -m pip install "iatest-framework[hid]==2.1.1"
+python -m pip install "iatest-framework[hid]==2.2.0"
 ```
 
 These extras do not install browsers, Android SDKs, Xcode or HID hardware.
@@ -165,6 +168,8 @@ No. Browser drivers, mobile SDKs, signatures, native components, interactive des
 The Python package is now `iatest`; update imports and `python -m ai_apitest` to `python -m iatest`. The PyPI distribution remains `iatest-framework` and the command remains `iatest`. Examples and console filenames now describe the wider testing scope. See [release and migration notes](docs/releases/2.0.0.md).
 
 ## Documentation
+
+- [External Agent evaluation](docs/guides/agent-evaluation.md) · [RAGAS / DeepEval and asynchronous HTTP](docs/guides/agent-evaluation-extensions.md) · [Three-model responsibilities](docs/guides/model-roles.md)
 
 - [Documentation index](docs/README.md) · [Getting started](docs/guides/getting-started.md) · [Web console](docs/guides/web-console.md)
 - [UI goal exploration](docs/guides/goal-exploration.md) · [Browser](docs/guides/browser-testing.md) · [Desktop](docs/guides/desktop-testing.md) · [Mobile](docs/guides/mobile-testing.md)

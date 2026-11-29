@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "local-python-agent",
+  "version": "package-lock-sha256",
+  "adapter": "stdio",
+  "capabilities": {
+    "multi_turn": true,
+    "async_run": true,
+    "tool_events": true,
+    "controlled_tools": true,
+    "usage": true,
+    "cancel": true,
+    "session_cleanup": true,
+    "request_idempotency": false,
+    "request_lookup": false
+  },
+  "launch": {
+    "runner_ref": "order-python-runner"
+  }
+}

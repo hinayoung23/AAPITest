@@ -147,6 +147,7 @@ def receive_assets(worker, job):
             "ios_measurement",
             "security_library",
             "accessibility_review",
+            "agent_bundle",
         }:
             raise ValueError("Worker rejects arbitrary task file types")
         maximum = MAX_APP_BYTES if kind == "app" else 4194304

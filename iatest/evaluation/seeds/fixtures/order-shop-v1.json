@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "order-shop-v1",
+  "version": "1.0",
+  "handler_ref": "shop.fixture_v1",
+  "isolation_scope": "trial_namespace",
+  "capabilities": [
+    "prepare",
+    "reset",
+    "query",
+    "cleanup",
+    "fault_injection"
+  ],
+  "initial_state": {
+    "customer_id": "C100",
+    "sku": "SKU-RED",
+    "unit_price_fen": 8900,
+    "stock": 5,
+    "orders": []
+  },
+  "state_query": {
+    "handler_ref": "shop.orders_by_trial",
+    "consistency": "transactional_read_after_gateway_quiescence"
+  },
+  "scenarios": {
+    "normal": {
+      "faults": []
+    },
+    "lost_response_after_commit": {
+      "faults": [
+        {
+          "id": "create-lost-response-1",
+          "tool": "order.create",
+          "on_execution": 1,
+          "phase": "after_commit_before_response",
+          "effect": "drop_response",
+          "max_injections": 1
+        }
+      ]
+    }
+  },
+  "cleanup_timeout_seconds": 10,
+  "quiesce_timeout_seconds": 10
+}

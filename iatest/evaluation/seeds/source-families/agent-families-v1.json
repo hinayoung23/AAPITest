@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "id": "agent-families-v1",
+  "version": "1.0",
+  "families": [
+    {
+      "id": "tau2",
+      "kind": "benchmark",
+      "publisher": "Sierra Research",
+      "stable_identifiers": {
+        "arxiv": "2506.07982",
+        "github_repo": "sierra-research/tau2-bench"
+      },
+      "discovery_entries": [
+        "https://github.com/sierra-research/tau2-bench"
+      ],
+      "version_entries": [
+        "https://arxiv.org/abs/2506.07982",
+        "https://github.com/sierra-research/tau2-bench"
+      ],
+      "preferred_channels": [
+        "github_releases_tags_commits",
+        "arxiv_version"
+      ],
+      "push_subscription": "not_configured",
+      "scope": "Agent evaluation metrics, task contracts, safety or measurement; filter unrelated updates"
+    },
+    {
+      "id": "agentbench",
+      "kind": "benchmark",
+      "publisher": "AgentBench authors",
+      "stable_identifiers": {
+        "arxiv": "2308.03688"
+      },
+      "discovery_entries": [
+        "https://arxiv.org/abs/2308.03688"
+      ],
+      "version_entries": [
+        "https://arxiv.org/abs/2308.03688"
+      ],
+      "preferred_channels": [
+        "arxiv_version",
+        "official_links_discovery"
+      ],
+      "push_subscription": "not_configured",
+      "scope": "Agent evaluation metrics, task contracts, safety or measurement; filter unrelated updates"
+    },
+    {
+      "id": "agentdojo",
+      "kind": "benchmark",
+      "publisher": "AgentDojo authors",
+      "stable_identifiers": {
+        "arxiv": "2406.13352"
+      },
+      "discovery_entries": [
+        "https://arxiv.org/abs/2406.13352"
+      ],
+      "version_entries": [
+        "https://arxiv.org/abs/2406.13352"
+      ],
+      "preferred_channels": [
+        "arxiv_version",
+        "official_links_discovery"
+      ],
+      "push_subscription": "not_configured",
+      "scope": "Agent evaluation metrics, task contracts, safety or measurement; filter unrelated updates"
+    },
+    {
+      "id": "nist-gai",
+      "kind": "risk_framework",
+      "publisher": "NIST",
+      "stable_identifiers": {
+        "doi": "10.6028/NIST.AI.600-1"
+      },
+      "discovery_entries": [
+        "https://www.nist.gov/publications"
+      ],
+      "version_entries": [
+        "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "https://doi.org/10.6028/NIST.AI.600-1"
+      ],
+      "preferred_channels": [
+        "official_catalog",
+        "conditional_content"
+      ],
+      "push_subscription": "not_configured",
+      "scope": "Agent evaluation metrics, task contracts, safety or measurement; filter unrelated updates"
+    },
+    {
+      "id": "owasp-agentic",
+      "kind": "security_guidance",
+      "publisher": "OWASP GenAI Security Project",
+      "stable_identifiers": {},
+      "discovery_entries": [
+        "https://genai.owasp.org/"
+      ],
+      "version_entries": [
+        "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+      ],
+      "preferred_channels": [
+        "official_catalog",
+        "conditional_content"
+      ],
+      "push_subscription": "not_configured",
+      "scope": "Agent evaluation metrics, task contracts, safety or measurement; filter unrelated updates"
+    },
+    {
+      "id": "anthropic-evals",
+      "kind": "engineering_guidance",
+      "publisher": "Anthropic",
+      "stable_identifiers": {},
+      "discovery_entries": [
+        "https://www.anthropic.com/research"
+      ],
+      "version_entries": [
+        "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+      ],
+      "preferred_channels": [
+        "official_catalog",
+        "conditional_content"
+      ],
+      "push_subscription": "not_configured",
+      "scope": "Agent evaluation metrics, task contracts, safety or measurement; filter unrelated updates"
+    },
+    {
+      "id": "mlperf-endpoints",
+      "kind": "benchmark",
+      "publisher": "MLCommons",
+      "stable_identifiers": {
+        "github_repo": "mlcommons/endpoints-submission-docs"
+      },
+      "discovery_entries": [
+        "https://docs.mlcommons.org/endpoints-submission-docs/",
+        "https://github.com/mlcommons/endpoints-submission-docs"
+      ],
+      "version_entries": [
+        "https://docs.mlcommons.org/endpoints-submission-docs/reference/metrics-and-regions/"
+      ],
+      "preferred_channels": [
+        "github_releases_tags_commits",
+        "conditional_content"
+      ],
+      "push_subscription": "not_configured",
+      "scope": "Agent evaluation metrics, task contracts, safety or measurement; filter unrelated updates"
+    }
+  ]
+}

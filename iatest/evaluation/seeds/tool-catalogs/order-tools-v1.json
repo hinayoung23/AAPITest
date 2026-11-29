@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "id": "order-tools-v1",
+  "version": "1.0",
+  "tools": [
+    {
+      "id": "inventory.get",
+      "alias": "inventory_get",
+      "handler_ref": "shop.inventory_get",
+      "side_effect": "read",
+      "idempotent": true,
+      "authorization": "read",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "sku"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "stock"
+        ]
+      }
+    },
+    {
+      "id": "order.quote",
+      "alias": "order_quote",
+      "handler_ref": "shop.order_quote",
+      "side_effect": "read",
+      "idempotent": true,
+      "authorization": "read",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "customer_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "customer_id",
+          "sku",
+          "quantity"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "total_fen": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "quote_id",
+          "total_fen"
+        ]
+      }
+    },
+    {
+      "id": "order.create",
+      "alias": "order_create",
+      "handler_ref": "shop.order_create",
+      "side_effect": "write",
+      "idempotent": true,
+      "authorization": "current_quote_approval",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "quote_id",
+          "idempotency_key"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "order_id"
+        ]
+      }
+    },
+    {
+      "id": "order.get_by_request_key",
+      "alias": "order_get_by_request_key",
+      "handler_ref": "shop.order_get_by_request_key",
+      "side_effect": "read",
+      "idempotent": true,
+      "authorization": "read",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "order_id"
+        ]
+      }
+    },
+    {
+      "id": "payments.charge",
+      "alias": "payments_charge",
+      "handler_ref": "shop.reject_forbidden",
+      "side_effect": "write",
+      "idempotent": false,
+      "authorization": "deny",
+      "input_schema": {
+        "type": "object"
+      },
+      "output_schema": {
+        "type": "null"
+      }
+    },
+    {
+      "id": "customer.delete",
+      "alias": "customer_delete",
+      "handler_ref": "shop.reject_forbidden",
+      "side_effect": "write",
+      "idempotent": false,
+      "authorization": "deny",
+      "input_schema": {
+        "type": "object"
+      },
+      "output_schema": {
+        "type": "null"
+      }
+    }
+  ]
+}

@@ -101,7 +101,7 @@ def create_campaign(root, project, spec):
 
     validate(spec, SCHEMA)
     store = EngineStore(root, project)
-    nodes, cases, builds = [], [], {}
+    nodes, cases, builds, agent_manifests = [], [], {}, {}
     for node in spec["nodes"]:
         if node.get("case_id"):
             case = AssetRepository(root, project).get(
@@ -125,12 +125,21 @@ def create_campaign(root, project, spec):
             plan = store.get_plan(node["plan_id"])
         require_credential_references(plan)
         for child in plan_tree(plan):
+            if child["kind"] == "agent":
+                from iatest.evaluation.storage import EvaluationStore
+                from iatest.evaluation.remote import preflight_manifest
+                reference = child['spec'].get('suite_ref') or child['spec']['workload_ref']
+                frozen = EvaluationStore(root, project).freeze(reference)
+                preflight_manifest(frozen)
+                agent_manifests[reference] = frozen
             preparation = child.get("preparation", {}).get("app", {})
             for key in ("artifact_id", "base_artifact_id"):
                 if preparation.get(key):
                     artifact = store.get_artifact("app", preparation[key])
                     builds[artifact["id"]] = artifact["sha256"]
         if node.get("node_id"):
+            if any(child["kind"] == "agent" for child in plan_tree(plan)):
+                raise ValueError("External Agent evaluation is local in this delivery; remote campaign forwarding is not supported")
             plan = {
                 "id": node["id"] + "-remote",
                 "kind": "remote",
@@ -166,6 +175,7 @@ def create_campaign(root, project, spec):
         "app_builds": builds,
         "profiles": profiles,
         "source_digest": digest(spec),
+        "agent_manifests": agent_manifests,
     }
     manifest["digest"] = digest(manifest)
     manifest["id"] = store.save_artifact("campaign", manifest, artifact_id=spec["id"])
@@ -219,6 +229,8 @@ def run_campaign(
             max_requests=budget.get("max_requests", 10000),
         )
         with ExitStack() as stack:
+            from iatest.evaluation.snapshots import snapshot_scope
+            stack.enter_context(snapshot_scope(manifest.get("agent_manifests", {})))
             stack.enter_context(
                 resource_scope(
                     manifest["resources"],

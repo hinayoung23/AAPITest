@@ -23,6 +23,10 @@ Python 基础包不自动下载浏览器、Android SDK、Xcode、Docker 或数�
 | 原生 H.264 解码 | 支持 WebCodecs 的浏览器，或控制端已有 FFmpeg |
 | 远程节点 | 局域网、TLS、节点身份和能力允许列表；高可用协调另需 etcd |
 
+## 模型角色与凭据
+
+模型凭据分为主控 `IATEST_MASTER_KEY`、测试准备 `IATEST_PREPARATION_KEY`、复盘分析 `IATEST_RETROSPECTIVE_KEY`。三者分别负责管理、准备、复盘，并共同参与用例及经验候选质量评审。旧变量名和自定义已登记引用继续有效；内部模型配置键保留兼容。职责及兼容规则见[三模型分工](../guides/model-roles.md)。
+
 ## 检查入口
 
 ```sh

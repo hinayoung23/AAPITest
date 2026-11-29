@@ -1,11 +1,12 @@
 <div class="llm-card">
   <h3>{{ROLE_LABEL}}</h3>
+  <p class="llm-role-description" title="{{ROLE_DESCRIPTION}}">{{ROLE_DESCRIPTION}}</p>
   {{FALLBACK}}
   <dl class="kv-list">
-    <div><dt>Provider</dt><dd>{{PROVIDER_LABEL}}</dd></div>
-    <div><dt>Base URL</dt><dd>{{BASE_URL}}</dd></div>
-    <div><dt>Model</dt><dd>{{MODEL}}</dd></div>
-    <div><dt>API Key</dt><dd>{{API_KEY_DISPLAY}}</dd></div>
+    <div><dt>Provider</dt><dd class="llm-config-value" title="{{PROVIDER_LABEL}}">{{PROVIDER_LABEL}}</dd></div>
+    <div><dt>Base URL</dt><dd class="llm-base-url" title="{{BASE_URL}}">{{BASE_URL}}</dd></div>
+    <div><dt>Model</dt><dd class="llm-config-value" title="{{MODEL}}">{{MODEL}}</dd></div>
+    <div><dt>API Key</dt><dd class="llm-config-value" title="{{API_KEY_DISPLAY}}">{{API_KEY_DISPLAY}}</dd></div>
     <div><dt>工具调用</dt><dd>{{TOOLS_STATUS}}</dd></div>
   </dl>
   <div class="card-actions">
@@ -30,6 +31,7 @@
       <label><input type="checkbox" name="supports_tools" {{SUPPORTS_TOOLS_CHECKED}}> Provider 支持原生工具调用</label>
       <label><input type="checkbox" name="supports_images" {{SUPPORTS_IMAGES_CHECKED}}> 模型支持图像输入（启用局部视觉定位）</label>
       <label>凭据来源<select name="credential_mode"><option value="reference">环境变量引用</option><option value="secret">输入新凭据</option></select></label>
+      <p class="field-hint"><span>新配置推荐环境变量：</span><code>{{KEY_ENV}}</code><span>已有登记引用继续有效，更新旧凭据时沿用原引用。</span></p>
       <label>已登记的凭据
         <div class="api-key-control">
           <input type="password" name="api_key_env" value="" placeholder="{{API_KEY_PLACEHOLDER}}" autocomplete="new-password" data-secret-input>

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "existing-answer-agent",
+  "version": "deployment-17",
+  "adapter": "http_mapping",
+  "endpoint": {
+    "base_url": "https://existing-agent.example.test"
+  },
+  "auth": {
+    "connection_ref": "existing-agent-connection"
+  },
+  "capabilities": {
+    "multi_turn": true,
+    "async_run": false,
+    "tool_events": false,
+    "controlled_tools": false,
+    "usage": true,
+    "cancel": false,
+    "session_cleanup": false,
+    "request_idempotency": false,
+    "request_lookup": false
+  },
+  "mapping": {
+    "method": "POST",
+    "path": "/chat",
+    "request": {
+      "query": {
+        "$from": "input.text"
+      },
+      "conversation_id": {
+        "$from": "remote.session_id"
+      },
+      "user": {
+        "$from": "input.context.actor_id"
+      }
+    },
+    "response": {
+      "text": "/data/answer",
+      "remote_session_id": "/data/conversation_id",
+      "usage": "/usage"
+    }
+  }
+}

@@ -45,6 +45,8 @@ def main():
         "iatest.exe" if os.name == "nt" else "iatest"
     )
     checks = {}
+    assert importlib.metadata.version("iatest-framework") == iatest.__version__
+    checks["package_version_matches_metadata"] = True
     for source in package.parent.rglob("*"):
         if source.is_file() and source.suffix in {".py", ".md", ".yaml", ".json", ".html", ".js", ".css", ".java", ".swift", ".m", ".h", ".ps1", ".xml", ".pbxproj", ".xcscheme"}:
             if "tempbox" in source.name.lower() or "tempbox" in source.read_text(encoding="utf-8").lower():
@@ -58,6 +60,14 @@ def main():
             root,
         )
         checks["installed_cli"] = True
+        run_cli([str(command), "eval", "--help"], root)
+        run_cli([str(command), "eval", "init", "--project", "installed", "--offline"], root)
+        from iatest.evaluation.storage import EvaluationStore
+        from iatest.evaluation.templates import template_download
+        assert len(EvaluationStore(root, "installed").list("target")) >= 5
+        assert template_download("table")[0].startswith(b"\xef\xbb\xbf")
+        assert json.loads(template_download("target", "stdio")[0])["adapter"] == "stdio"
+        checks["packaged_evaluation_cli_seeds_and_templates"] = True
         prepared = run_cli(
             [str(command), "test", "wayland-setup", "--output", str(root / "wayland")],
             root,
@@ -110,7 +120,7 @@ def main():
             Path(str(store.path) + suffix).unlink(missing_ok=True)
         assert store.get_plan("saved-data")["spec"] == saved_plan["spec"]
         checks["project_files_and_rebuilt_asset_index"] = True
-        assert not {"psycopg", "pymysql", "sqlglot", "pypinyin"}.intersection(
+        assert not {"psycopg", "pymysql", "sqlglot", "pypinyin", "ragas", "deepeval"}.intersection(
             sys.modules
         )
         checks["optional_dependencies_lazy"] = True
@@ -164,6 +174,10 @@ def main():
                 "/mobile?project=installed",
                 "/assets?project=installed",
                 "/results?project=installed",
+                "/evaluation?project=installed&view=assets&mode=import",
+                "/evaluation?project=installed&view=assets&mode=table-import",
+                "/evaluation-template?project=installed&kind=target",
+                "/evaluation-template?project=installed&kind=table",
                 "/testing?project=installed&group=interaction",
                 "/static/app.css",
                 "/static/app.js",
