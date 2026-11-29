@@ -1,5 +1,5 @@
 import copy
-import sys
+import json
 import threading
 import time
 
@@ -19,8 +19,8 @@ from test_agent_evaluation import assets
 def short_spec(store, *, scale=1):
     spec = store.get('workload', 'order-arrival-v1')
     spec.update(version='distributed', phases=[{'id': 'measurement', 'duration_seconds': 1.1*scale, 'tasks_per_second': 5/scale, 'measurement': True}], max_inflight_remote=2, distribution={'nodes': ['a', 'b']})
-    spec['trial_budget']['timeout_ms'] = 1000
-    spec['chunk'] = {'admission_seconds': .15, 'max_trials': 2, 'plan_budget': {'timeout_seconds': 3, 'max_requests': 100, 'max_evidence_bytes': 1048576}}
+    spec['trial_budget']['timeout_ms'] = 5000
+    spec['chunk'] = {'admission_seconds': .15, 'max_trials': 2, 'plan_budget': {'timeout_seconds': 10, 'max_requests': 100, 'max_evidence_bytes': 1048576}}
     spec['session_budget'].update(timeout_seconds=12*scale, max_trials=100, max_http_requests=2000, max_evidence_bytes=8388608)
     spec['capture']['window_seconds'] = .5
     store.import_asset('workload', spec)
@@ -49,7 +49,8 @@ def test_striped_arrivals_and_parent_budgets_are_conserved(tmp_path):
 def test_two_real_nodes_run_bounded_agent_arrivals_and_merge_raw_latency(tmp_path, monkeypatch):
     with ProtocolReferenceAgent() as target:
         root = tmp_path / 'controller'; store = assets(root, target.url)
-        short_spec(store,scale=5 if sys.platform=='win32' else 1)
+        # Exercise the same five arrivals without asserting host throughput.
+        short_spec(store, scale=5)
         controller = make_controller(root, 'demo')
         threading.Thread(target=controller.serve_forever, daemon=True).start()
         nodes = ControllerStore(root, 'demo'); workers, threads = [], []
@@ -67,8 +68,8 @@ def test_two_real_nodes_run_bounded_agent_arrivals_and_merge_raw_latency(tmp_pat
                 if len(online)==2 and all(n['online'] for n in online): break
                 time.sleep(.05)
             else: raise AssertionError('Both evaluation nodes must register before dispatch')
-            result = execute_test_plan(root, 'demo', {'id': 'distributed-agent', 'kind': 'agent', 'spec': {'workload_ref': 'assets/agent/workloads/order-arrival-v1.json'}, 'budget': {'timeout_seconds': 30 if sys.platform=='win32' else 10, 'max_requests': 1000, 'max_evidence_bytes': 8388608}})
-            assert result['verdict'] == 'passed', result
+            result = execute_test_plan(root, 'demo', {'id': 'distributed-agent', 'kind': 'agent', 'spec': {'workload_ref': 'assets/agent/workloads/order-arrival-v1.json'}, 'budget': {'timeout_seconds': 30, 'max_requests': 1000, 'max_evidence_bytes': 8388608}})
+            assert result['verdict'] == 'passed', json.dumps(result, ensure_ascii=False, indent=2)
             metrics = result['metrics']
             assert metrics['N_planned'] == metrics['N_offered'] == metrics['N_created'] == metrics['cohort_samples'] == 5
             assert metrics['global_remote_permit_cap'] == 2 and metrics['pending_remote'] == 0

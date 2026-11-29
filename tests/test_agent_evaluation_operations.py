@@ -1,7 +1,6 @@
 import copy
 from datetime import UTC, datetime, timedelta
 import json
-import sys
 from urllib.parse import urlparse
 
 import pytest
@@ -152,12 +151,12 @@ def test_short_real_workload_rolls_chunks_and_keeps_parent_counts(tmp_path, mode
         store = assets(tmp_path, agent.url)
         spec = store.get('workload', 'order-soak-v1' if mode == 'closed_loop' else 'order-arrival-v1')
         # This checks rollover/accounting, not host throughput. Keep eight
-        # arrivals while allowing durable Windows evidence writes to finish.
-        scale = (10 if mode == 'open_loop' else 5) if sys.platform == 'win32' else 1
+        # arrivals while allowing durable evidence writes on small CI runners.
+        scale = 10 if mode == 'open_loop' else 5
         spec.update(version='short-test', phases=[{'id': 'measure', 'duration_seconds': .8*scale, 'measurement': True, **({'users': 2} if mode == 'closed_loop' else {'tasks_per_second': 10/scale})}], think_seconds=0, max_inflight_remote=2)
-        spec['trial_budget']['timeout_ms'] = 2000
-        spec['chunk'] = {'admission_seconds': .12, 'max_trials': 4, 'plan_budget': {'timeout_seconds': 3, 'max_requests': 100, 'max_evidence_bytes': 1048576}}
-        spec['session_budget'].update(timeout_seconds=10, max_trials=100, max_http_requests=1000)
+        spec['trial_budget']['timeout_ms'] = 5000
+        spec['chunk'] = {'admission_seconds': .12, 'max_trials': 4, 'plan_budget': {'timeout_seconds': 10, 'max_requests': 100, 'max_evidence_bytes': 1048576}}
+        spec['session_budget'].update(timeout_seconds=30, max_trials=100, max_http_requests=1000)
         spec['capture']['window_seconds'] = 1
         store.import_asset('workload', spec)
         result = run_workload(tmp_path, 'demo', 'assets/agent/workloads/' + spec['id'] + '.json')
@@ -166,7 +165,7 @@ def test_short_real_workload_rolls_chunks_and_keeps_parent_counts(tmp_path, mode
         assert result['http_requests'] > result['trials_created']
         assert result['tool_attempts'] >= 2 * result['trials_created']
         assert result['pending_remote'] == 0
-        assert result['cohort_success_rate'] == 1
+        assert result['cohort_success_rate'] == 1, json.dumps(result, ensure_ascii=False, indent=2)
         assert result['successful_tasks_per_second'] > 0
         if mode == 'open_loop':
             assert result['N_planned'] == 8
