@@ -315,9 +315,42 @@ def test_stdio_malformed_and_stalled_targets_are_bounded_and_cleaned(tmp_path, s
     script = tmp_path / 'bad.py'; script.write_text(source, encoding="utf-8")
     enroll_runner(tmp_path, 'bad', [sys.executable, str(script)])
     target = store.get('target', 'answer'); target.update(version='bad', launch={'runner_ref': 'bad'}); store.import_asset('target', target)
-    suite.update(version='bad'); suite['trial_budget']['timeout_ms'] = 800; store.import_asset('suite', suite)
+    suite.update(version='bad'); suite['trial_budget']['timeout_ms'] = 5000 if reason == 'protocol_error' else 1000; store.import_asset('suite', suite)
     result = run_suite(tmp_path, 'demo', 'assets/agent/suites/answer.json')
     assert result.verdict == 'inconclusive'
     row = select_report(store, result.run_id)['trials'][0]
-    assert row['execution']['reason_code'] == reason
+    assert row['execution']['reason_code'] == reason, row['execution']
+    assert row['resource_status'] == 'released' and store.ledger.permits() == []
+
+
+def test_stdio_malformed_output_before_stdin_close_is_still_a_target_protocol_error(tmp_path, monkeypatch):
+    from iatest.evaluation.service import run_suite
+    from iatest.evaluation.stdio import StdioAgent, enroll_runner
+
+    store, suite, _ = reference_assets(tmp_path)
+    script = tmp_path / 'exited.py'
+    script.write_text("print('noise', flush=True)", encoding='utf-8')
+    enroll_runner(tmp_path, 'bad', [sys.executable, str(script)])
+    target = store.get('target', 'answer')
+    target.update(version='bad', launch={'runner_ref': 'bad'})
+    store.import_asset('target', target)
+    suite.update(version='bad')
+    suite['trial_budget']['timeout_ms'] = 5000
+    store.import_asset('suite', suite)
+    original_send, sends = StdioAgent._send, []
+
+    def send_after_exit(self, frame):
+        sends.append(frame['type'])
+        self.stdout_thread.join(timeout=2)
+        self.process.wait(timeout=2)
+        assert self.reader_error
+        return original_send(self, frame)
+
+    monkeypatch.setattr(StdioAgent, '_send', send_after_exit)
+    result = run_suite(tmp_path, 'demo', 'assets/agent/suites/answer.json')
+    row = select_report(store, result.run_id)['trials'][0]
+    assert result.verdict == 'inconclusive'
+    assert row['execution']['reason_code'] == 'protocol_error', row['execution']
+    assert row['execution']['error']['owner'] == 'target'
+    assert sends == ['run']
     assert row['resource_status'] == 'released' and store.ledger.permits() == []

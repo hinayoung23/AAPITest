@@ -22,6 +22,7 @@ from iatest.evaluation.contracts import canonical, loads, digest
 from iatest.evaluation.control import EvaluationError
 from iatest.evaluation.storage import EvaluationStore, inside, read_json, write_json, now
 from iatest.engines.store import identifier
+from iatest.execution.control import RunCancelled, RunControl
 
 
 DOCKER_CONTROL_ENV = {'DOCKER_CONTEXT', 'DOCKER_HOST', 'DOCKER_TLS_VERIFY', 'DOCKER_CERT_PATH'}
@@ -260,6 +261,9 @@ class StdioAgent(AgentHTTP):
         self.reader_error = None
         self.cleanup_diagnostics = None
         self.stop = threading.Event()
+        self.stdin_thread = None
+        self.stdin_done = threading.Event()
+        self.stdin_done.set()
         self._seq = 0
         self.accepted_request_ids = set()
 
@@ -376,6 +380,38 @@ class StdioAgent(AgentHTTP):
             if self.stderr_bytes > 65536:
                 self.reader_error = 'Runner stderr budget exceeded'; self.stop.set(); break
 
+    def _write(self, raw, control):
+        if not self.stdin_done.is_set():
+            raise EvaluationError('dispatch_unknown', 'Previous runner input is still pending', 'harness')
+        control.check()
+        finished, errors = threading.Event(), []
+        self.stdin_done = finished
+
+        def write():
+            try:
+                pending = memoryview(raw)
+                while pending:
+                    control.check()
+                    count = self.process.stdin.write(pending)
+                    if not count:
+                        raise BrokenPipeError('Runner input pipe accepted no bytes')
+                    pending = pending[count:]
+                self.process.stdin.flush()
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                finished.set()
+
+        self.stdin_thread = threading.Thread(target=write, daemon=True)
+        self.stdin_thread.start()
+        while not finished.wait(.05):
+            control.check()
+            if self.reader_error:
+                raise EvaluationError('protocol_error', self.reader_error)
+        control.check()
+        if errors:
+            raise errors[0]
+
     def _send(self, frame):
         raw = canonical(frame) + b'\n'
         if len(raw) > 1048576: raise ValueError('Runner request budget exceeded')
@@ -383,7 +419,16 @@ class StdioAgent(AgentHTTP):
         if frame['type'] in {'run', 'message'}:
             self.submission_state = 'dispatching'
             if callback := getattr(self, 'on_submission', None): callback()
-        self.process.stdin.write(raw); self.process.stdin.flush()
+        try:
+            self._write(raw, self.control)
+        except BrokenPipeError as exc:
+            # A target can emit malformed output and exit before stdin is
+            # written. Preserve that observed protocol failure across this race.
+            if self.stdout_thread:
+                self.stdout_thread.join(timeout=.1)
+            if self.reader_error:
+                raise EvaluationError('protocol_error', self.reader_error) from exc
+            raise EvaluationError('dispatch_unknown', 'Runner input pipe closed before delivery could be confirmed', 'harness') from exc
 
     def start(self, request):
         self.request = request
@@ -438,9 +483,11 @@ class StdioAgent(AgentHTTP):
     def cancel(self):
         if self.has_stopped(): return True
         if self.process is None: return True
+        if not self.stdin_done.is_set(): return self._terminate()
         try:
-            self.process.stdin.write(canonical({'type': 'cancel'}) + b'\n'); self.process.stdin.flush()
-        except (OSError, ValueError): pass
+            self._write(canonical({'type': 'cancel'}) + b'\n', RunControl(timeout_seconds=1))
+        except (OSError, ValueError, RunCancelled, EvaluationError): pass
+        if not self.stdin_done.is_set(): return self._terminate()
         deadline = time.monotonic() + 2
         while self.process.poll() is None and time.monotonic() < deadline: time.sleep(.02)
         return self._terminate()
@@ -537,7 +584,7 @@ class StdioAgent(AgentHTTP):
         if self.process:
             for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
                 if stream: stream.close()
-        for worker in (getattr(self, 'stdout_thread', None), getattr(self, 'stderr_thread', None)):
+        for worker in (self.stdin_thread, getattr(self, 'stdout_thread', None), getattr(self, 'stderr_thread', None)):
             if worker: worker.join(timeout=1)
         if self.workspace and (self.process is None or self.process.poll() is not None):
             deadline = time.monotonic()+2

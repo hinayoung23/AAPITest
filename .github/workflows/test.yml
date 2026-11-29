@@ -28,6 +28,7 @@ jobs:
           IATEST_TEST_LINUX_DESKTOP: '1'
         run: xvfb-run -a dbus-run-session -- bash -c 'openbox > /tmp/iatest-openbox.log 2>&1 & python -m pytest -q tests/test_linux_desktop.py'
   test:
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -52,7 +53,11 @@ jobs:
       - name: Verify Linux browser process budget
         if: runner.os == 'Linux'
         run: python scripts/validate_browser_budget.py
-      - run: python -m pytest -q --junitxml=test-results.xml
+      - run: python -m pytest -q -o faulthandler_timeout=120 --durations=15 --junitxml=test-results.xml
+        env:
+          TMPDIR: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

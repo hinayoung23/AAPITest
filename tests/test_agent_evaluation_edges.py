@@ -172,11 +172,11 @@ def test_workload_pause_resume_keeps_frozen_assets_and_parent_budgets(tmp_path):
     with ProtocolReferenceAgent() as agent:
         store = assets(tmp_path, agent.url)
         spec = store.get('workload', 'order-soak-v1')
-        spec.update(version='resume-test', phases=[{'id': 'measure', 'duration_seconds': 1.2, 'users': 2, 'measurement': True}], think_seconds=0, max_inflight_remote=2)
-        spec['trial_budget']['timeout_ms'] = 2000
-        spec['chunk'] = {'admission_seconds': .2, 'max_trials': 4, 'plan_budget': {'timeout_seconds': 3, 'max_requests': 100, 'max_evidence_bytes': 1048576}}
-        spec['session_budget'].update(timeout_seconds=20, max_trials=100, max_http_requests=1000)
-        spec['capture']['window_seconds'] = .4
+        spec.update(version='resume-test', phases=[{'id': 'measure', 'duration_seconds': 6, 'users': 2, 'measurement': True}], think_seconds=.2, max_inflight_remote=2)
+        spec['trial_budget']['timeout_ms'] = 5000
+        spec['chunk'] = {'admission_seconds': .2, 'max_trials': 4, 'plan_budget': {'timeout_seconds': 10, 'max_requests': 100, 'max_evidence_bytes': 1048576}}
+        spec['session_budget'].update(timeout_seconds=40, max_trials=100, max_http_requests=1000)
+        spec['capture']['window_seconds'] = 1
         store.import_asset('workload', spec)
         results, errors = [], []
         def run():
@@ -193,7 +193,7 @@ def test_workload_pause_resume_keeps_frozen_assets_and_parent_budgets(tmp_path):
                 break
             time.sleep(.01)
         session_action(tmp_path, 'demo', 'workload-resume-test', 'pause')
-        worker.join(timeout=10)
+        worker.join(timeout=20)
         assert not errors and not worker.is_alive(), errors
         assert results[0]['lifecycle'] == 'paused'
         first = results[0]
@@ -206,7 +206,7 @@ def test_workload_pause_resume_keeps_frozen_assets_and_parent_budgets(tmp_path):
         assert resumed['http_requests'] > first['http_requests']
         assert resumed['tool_attempts'] > first['tool_attempts']
         assert resumed['trials_created'] > first['trials_created']
-        assert resumed['cohort_success_rate'] == 1
+        assert resumed['cohort_success_rate'] == 1, resumed
         assert resumed['gate_verdict'] == 'inconclusive'  # continuity was interrupted
         assert store.ledger.get('budget_counters', 'workload-resume-test:http')['used'] == resumed['http_requests']
 

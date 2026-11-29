@@ -31,6 +31,7 @@ jobs:
         run: xvfb-run -a dbus-run-session -- bash -c 'openbox > /tmp/iatest-openbox.log 2>&1 & python -m pytest -q tests/test_linux_desktop.py'
   test:
     name: Test on ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    timeout-minutes: 60
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -62,7 +63,11 @@ jobs:
         if: runner.os == 'Linux'
         run: python scripts/validate_browser_budget.py
       - name: Run tests
-        run: python -m pytest -q
+        run: python -m pytest -q -o faulthandler_timeout=120 --durations=15
+        env:
+          TMPDIR: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
 
   build:
     name: Build distribution
