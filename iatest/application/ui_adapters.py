@@ -370,7 +370,7 @@ class DesktopExplorer:
             else (
                 ["AXButton", "AXTextField", "AXCheckBox", "AXStaticText"]
                 if self.context["platform"] == "macos"
-                else ["push button", "entry", "text", "check box", "label"]
+                else ["push button", "button", "entry", "text", "check box", "label"]
                 if self.context["platform"] == "linux"
                 else [
                     "ControlType.Button",

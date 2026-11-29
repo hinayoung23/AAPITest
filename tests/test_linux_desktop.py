@@ -10,14 +10,15 @@ import pytest
 
 
 @pytest.mark.parametrize("input_role", ["entry", "text"])
-def test_linux_explorer_discovers_both_native_input_roles(input_role):
+@pytest.mark.parametrize("button_role", ["push button", "button"])
+def test_linux_explorer_discovers_native_role_variants(input_role, button_role):
     from iatest.application.ui_adapters import DesktopExplorer
 
     explorer = DesktopExplorer.__new__(DesktopExplorer)
     explorer.context = {"platform": "linux"}
     rows = [
         {"identifier": "nickname", "role": input_role},
-        {"identifier": "save", "role": "push button"},
+        {"identifier": "save", "role": button_role},
     ]
     explorer.find = lambda target: {"candidates": [r for r in rows if r["role"] == target["role"]]}
     outline = explorer.outline()
