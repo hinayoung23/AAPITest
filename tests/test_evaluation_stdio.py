@@ -62,7 +62,8 @@ def test_nonreading_runner_input_obeys_deadline_and_cancel_reaps_writer(tmp_path
     assert not agent.stdin_thread.is_alive()
 
 
-def test_closed_input_without_observed_output_keeps_delivery_unknown():
+@pytest.mark.parametrize('error_number', [22, 32, 5])
+def test_closed_input_without_observed_output_keeps_delivery_unknown(error_number):
     from types import SimpleNamespace
     import threading
     from iatest.evaluation.control import EvaluationError
@@ -72,7 +73,7 @@ def test_closed_input_without_observed_output_keeps_delivery_unknown():
     writes = []
     def closed(raw):
         writes.append(bytes(raw))
-        raise BrokenPipeError('closed')
+        raise OSError(error_number, 'input unavailable')
 
     agent = object.__new__(StdioAgent)
     agent.process = SimpleNamespace(stdin=SimpleNamespace(write=closed))

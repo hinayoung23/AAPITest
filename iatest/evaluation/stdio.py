@@ -421,14 +421,15 @@ class StdioAgent(AgentHTTP):
             if callback := getattr(self, 'on_submission', None): callback()
         try:
             self._write(raw, self.control)
-        except BrokenPipeError as exc:
+        except OSError as exc:
             # A target can emit malformed output and exit before stdin is
-            # written. Preserve that observed protocol failure across this race.
+            # written. Windows can report EINVAL instead of BrokenPipeError.
+            # Preserve the observed protocol failure across either result.
             if self.stdout_thread:
                 self.stdout_thread.join(timeout=.1)
             if self.reader_error:
                 raise EvaluationError('protocol_error', self.reader_error) from exc
-            raise EvaluationError('dispatch_unknown', 'Runner input pipe closed before delivery could be confirmed', 'harness') from exc
+            raise EvaluationError('dispatch_unknown', f'Runner input delivery could not be confirmed (errno={exc.errno})', 'harness') from exc
 
     def start(self, request):
         self.request = request
