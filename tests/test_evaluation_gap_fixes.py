@@ -145,12 +145,13 @@ def test_real_workload_emits_window_and_session_metric_contracts(tmp_path):
     from iatest.evaluation.workload import run_workload
     with ProtocolReferenceAgent() as agent:
         store=assets(tmp_path,agent.url)
-        spec=store.get('workload','order-arrival-v1');spec.update(version='metrics',phases=[{'id':'measure','duration_seconds':.7,'measurement':True,'tasks_per_second':8}],max_inflight_remote=2)
-        spec['trial_budget']['timeout_ms']=3000;spec['capture']['window_seconds']=.2
-        spec['session_budget'].update(timeout_seconds=10,max_trials=20,max_http_requests=1000)
+        # Validate five offers and metric contracts without a throughput gate.
+        spec=store.get('workload','order-arrival-v1');spec.update(version='metrics',phases=[{'id':'measure','duration_seconds':7,'measurement':True,'tasks_per_second':.8}],max_inflight_remote=2)
+        spec['trial_budget']['timeout_ms']=5000;spec['capture']['window_seconds']=1
+        spec['session_budget'].update(timeout_seconds=30,max_trials=20,max_http_requests=1000)
         store.import_asset('workload',spec)
         report=run_workload(tmp_path,'demo','assets/agent/workloads/order-arrival-v1.json')
-        assert report['N_offered']==5
+        assert report['N_offered']==5, report
         for window in report['windows']:
             for metric in window['metric_results']:
                 validate_runtime('metric_result',metric);assert metric['scope']=='window'

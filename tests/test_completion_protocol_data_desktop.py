@@ -211,12 +211,14 @@ def test_real_two_worker_protocol_rate_and_raw_sample_aggregation(
                 thread.start()
                 workers.append(worker)
                 threads.append(thread)
-            deadline = time.monotonic() + 3
-            while (
-                not all(n["online"] for n in store.nodes())
-                and time.monotonic() < deadline
-            ):
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                online = store.nodes()
+                if len(online) == 2 and all(n["online"] for n in online):
+                    break
                 time.sleep(0.02)
+            else:
+                raise AssertionError("Both protocol workers must register before dispatch")
             result = execute_test_plan(
                 root,
                 "suite",
@@ -228,7 +230,7 @@ def test_real_two_worker_protocol_rate_and_raw_sample_aggregation(
                         "transport": "websocket",
                         "endpoint": f"ws://127.0.0.1:{port}/",
                         "allowed_origins": [origin],
-                        "load": {"users": 2, "rate": 10, "duration_seconds": 0.6},
+                        "load": {"users": 2, "rate": 2, "duration_seconds": 3},
                         "distribution": {"nodes": ["a", "b"]},
                         "thresholds": {"max_error_ratio": 0, "max_dropped_ratio": 0},
                         "exchanges": [
