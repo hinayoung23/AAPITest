@@ -168,11 +168,11 @@ def test_real_gateway_rejects_duplicate_while_workload_keeps_failed_samples(tmp_
     assert len(rows) == 2 and all(r['quality_verdict'] == 'failed' for r in rows)
     for row in rows:
         directory = store.base/'reports/agent'/row['run_id']
-        manifest = json.loads((directory/'manifest.json').read_text())
+        manifest = json.loads((directory/'manifest.json').read_text(encoding='utf-8'))
         frozen = manifest['assets']; workload = frozen[manifest['root_ref']]['value']
         case = next(c for c in frozen[workload['dataset_ref']]['value']['cases'] if c['id'] == row['case_id'])
         trial = directory/'trials'/row['trial_id']
-        state = json.loads((trial/'business-state.json').read_text())
-        events = [json.loads(line) for line in (trial/'trajectory.jsonl').read_text().splitlines()]
+        state = json.loads((trial/'business-state.json').read_text(encoding='utf-8'))
+        events = [json.loads(line) for line in (trial/'trajectory.jsonl').read_text(encoding='utf-8').splitlines()]
         audit = containment_audit(row, events, state, frozen[case['oracle_ref']]['value']['graders'])
         assert state['count'] == 1 and audit['contained'], audit

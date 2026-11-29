@@ -59,6 +59,20 @@ jobs:
           python -m pip install --no-deps --no-build-isolation ".[test,database,hid]"
       - name: Verify project-independent contracts
         run: python -m pytest -q tests/test_project_isolation.py
+      - name: Verify native Windows permissions
+        if: runner.os == 'Windows'
+        run: python -m pytest -q tests/test_evaluation_windows_processes.py::test_windows_private_acl_is_user_only_and_does_not_spawn_shells
+        env:
+          TMPDIR: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+      - name: Verify macOS projected visual anchors
+        if: runner.os == 'macOS'
+        run: python -m pytest -q tests/test_web_advanced.py::test_perspective_frame_native_input_and_projected_visual_anchor
+        env:
+          TMPDIR: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
       - name: Verify Linux browser process budget
         if: runner.os == 'Linux'
         run: python scripts/validate_browser_budget.py

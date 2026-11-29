@@ -1,8 +1,10 @@
 """Real Windows process-tree lifecycle checks; run on the Windows acceptance host."""
+import base64
 import json
 import os
 from pathlib import Path
 import socket
+import shutil
 import subprocess
 import sys
 import time
@@ -28,10 +30,13 @@ def test_windows_private_acl_is_user_only_and_does_not_spawn_shells(tmp_path,mon
         private_permissions(path)
     kernel,security = api(); sid = current_user_sid(kernel,security)
     # Independent OS reader verifies the effective DACL, not just our arguments.
-    program = "$a=Get-Acl -LiteralPath '"+str(path).replace("'","''")+"'; @{protected=$a.AreAccessRulesProtected; rules=@($a.Access|ForEach-Object {@{sid=$_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value; inherited=$_.IsInherited; rights=[int]$_.FileSystemRights; flags=[int]$_.InheritanceFlags}})}|ConvertTo-Json -Compress -Depth 4"
-    result = subprocess.run(['powershell','-NoProfile','-Command',program],capture_output=True,check=True,timeout=10)
+    program = "$ErrorActionPreference='Stop'; $a=Get-Acl -LiteralPath '"+str(path).replace("'","''")+"'; @{protected=$a.AreAccessRulesProtected; rules=@($a.Access|ForEach-Object {@{sid=$_.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value; inherited=$_.IsInherited; rights=[int]$_.FileSystemRights; flags=[int]$_.InheritanceFlags}})}|ConvertTo-Json -Compress -Depth 4"
+    encoded = base64.b64encode(program.encode('utf-16-le')).decode('ascii')
+    shell = shutil.which('pwsh') or shutil.which('powershell')
+    assert shell, 'The independent ACL reader requires Windows PowerShell or PowerShell Core'
+    result = subprocess.run([shell,'-NoProfile','-NonInteractive','-EncodedCommand',encoded],capture_output=True,check=True,timeout=10)
     acl = json.loads(result.stdout)
-    assert acl['protected'] and len(acl['rules'])==1
+    assert acl['protected'] and len(acl['rules'])==1, (acl, result.stderr.decode('utf-8','replace'))
     rule = acl['rules'][0]
     assert rule['sid']==sid and not rule['inherited']
     assert rule['rights']==2032127 and rule['flags']==(3 if directory else 0)

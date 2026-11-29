@@ -9,11 +9,11 @@
 [![PyPI](https://img.shields.io/pypi/v/iatest-framework?cacheSeconds=3600)](https://pypi.org/project/iatest-framework/)
 [![Python](https://img.shields.io/pypi/pyversions/iatest-framework)](https://pypi.org/project/iatest-framework/)
 [![Tests](https://github.com/hinayoung23/IATest/actions/workflows/test.yml/badge.svg)](https://github.com/hinayoung23/IATest/actions/workflows/test.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/hinayoung23/IATest/blob/v2.2.0/LICENSE)
 
-[English](README.md) · 简体中文
+[English](https://github.com/hinayoung23/IATest/blob/v2.2.0/README.md) · 简体中文
 
-[快速开始](#快速开始) · [工作方式](#工作方式) · [测试范围](#测试范围) · [示例](#示例) · [常见问题](#常见问题) · [文档](docs/README.md)
+[快速开始](#快速开始) · [工作方式](#工作方式) · [测试范围](#测试范围) · [示例](#示例) · [常见问题](#常见问题) · [文档](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/README.md)
 
 </div>
 
@@ -21,9 +21,9 @@ IATest 把业务目标连接为真实界面操作、独立回放和可复用测�
 
 通过本地 Web 控制台或 CLI 使用。目标、用例、计划、规则和指标资料统一管理；原始断言与证据和 AI 解读分别呈现。
 
-2.2.0 新增独立的[外部 Agent 评测控制台模块](docs/guides/agent-evaluation.md)：任务与工具验证、AI 数据集和有来源的指标模板、周期更新，以及通过 `iatest eval` 运行并发与长时会话。
+2.2.0 新增独立的[外部 Agent 评测控制台模块](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/agent-evaluation.md)：任务与工具验证、AI 数据集和有来源的指标模板、周期更新，以及通过 `iatest eval` 运行并发与长时会话。
 
-2.2.0 同时提供结构化导入与模板下载，优化启动与结果存储，并统一主控、测试准备、复盘分析三个模型的职责。升级前请阅读[2.2.0 说明](docs/releases/2.2.0.md)、[三模型分工](docs/guides/model-roles.md)和[控制台安全指南](docs/guides/console-security.md)。已有项目文件和凭据引用继续兼容。
+2.2.0 同时提供结构化导入与模板下载，优化启动与结果存储，并统一主控、测试准备、复盘分析三个模型的职责。升级前请阅读[2.2.0 说明](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/releases/2.2.0.md)、[三模型分工](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/model-roles.md)和[控制台安全指南](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/console-security.md)。已有项目文件和凭据引用继续兼容。
 
 ![从目标、观察探索、独立回放到资产和证据的工作流](https://raw.githubusercontent.com/hinayoung23/IATest/v2.2.0/docs/assets/workflow.svg)
 
@@ -39,7 +39,7 @@ iatest init --project demo
 iatest web --project demo
 ```
 
-打开 **`iatest web` 打印的一次性授权链接**。先通过本机 `iatest llm-trust` 登记模型目标和凭据引用，再在「设置」中选择同一连接，详见[连接配置](docs/guides/console-security.md)。然后打开「测试工作台 → 界面与交互」：
+打开 **`iatest web` 打印的一次性授权链接**。先通过本机 `iatest llm-trust` 登记模型目标和凭据引用，再在「设置」中选择同一连接，详见[连接配置](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/console-security.md)。然后打开「测试工作台 → 界面与交互」：
 
 1. 选择浏览器、Android、iPhone/iPad 或桌面应用。
 2. 填写业务目标，以及怎样才算通过。
@@ -52,7 +52,7 @@ iatest web --project demo
 
 这一入口无需手写控件标识和完整点击脚本。你提供目标与可信预期，框架探索操作路径。开始探索会使用已配置模型，并实际操作目标应用。
 
-浏览器需要已安装的 Chromium 或受支持的 WebDriver 后端；原生移动和桌面测试需要对应工具与权限，见[环境指南](docs/reference/environment.md)。
+浏览器需要已安装的 Chromium 或受支持的 WebDriver 后端；原生移动和桌面测试需要对应工具与权限，见[环境指南](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/reference/environment.md)。
 
 ### 不连接模型也能运行测试
 
@@ -90,7 +90,7 @@ iatest test reports --project demo
 
 控制台区分测试工作台、设备与环境、测试资产、执行与报告、项目知识和设置。资产库按 UI、接口、性能、安全等类型统一展示资料，目标用例与固化计划保留关联。
 
-磁盘结构统一为 `projects/<项目>/assets/<测试类型>/`：接口、Web、桌面、Android、iOS、性能和安全各自保存可读的计划、用例、规则文件。结果与证据位于 `reports/<测试类型>/`，SQLite 保留可重建查询缓存及内部状态。旧结构兼容迁移并保留原件，详见[项目资产与目录](docs/guides/project-assets.md)。
+磁盘结构统一为 `projects/<项目>/assets/<测试类型>/`：接口、Web、桌面、Android、iOS、性能和安全各自保存可读的计划、用例、规则文件。结果与证据位于 `reports/<测试类型>/`，SQLite 保留可重建查询缓存及内部状态。旧结构兼容迁移并保留原件，详见[项目资产与目录](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/project-assets.md)。
 
 ## 测试范围
 
@@ -113,7 +113,7 @@ iatest test doctor
 iatest mobile doctor
 ```
 
-平台支持有明确范围：Safari 使用显式常规模式，部分 Apple 原始采集器仍不稳定，BLE digitizer 为实验能力，物理手机不提供完整系统隔离。选择后端前请阅读[能力矩阵](docs/reference/capabilities.md)。
+平台支持有明确范围：Safari 使用显式常规模式，部分 Apple 原始采集器仍不稳定，BLE digitizer 为实验能力，物理手机不提供完整系统隔离。选择后端前请阅读[能力矩阵](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/reference/capabilities.md)。
 
 ### 可选依赖
 
@@ -128,11 +128,11 @@ python -m pip install "iatest-framework[hid]==2.2.0"
 
 | 工作 | 入口 |
 |---|---|
-| 探索昵称保存和刷新流程 | [UI 目标实验应用](examples/ui_goal_lab.py) · [目标探索指南](docs/guides/goal-exploration.md) |
-| 组合界面、HTTP、性能和安全检查 | [综合实验服务](examples/automation_lab.py) · [测试计划](examples/plans) |
-| 导入接口契约 | [API 示例服务](examples/api_service.py) · [OpenAPI 示例](examples/api_contract.json) |
-| 配置手机或模拟器 | [设备配置](examples/devices) · [移动端指南](docs/guides/mobile-testing.md) |
-| 使用测量资料或 HID | [测量示例](examples/measurements) · [HID 示例](examples/hid) |
+| 探索昵称保存和刷新流程 | [UI 目标实验应用](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/ui_goal_lab.py) · [目标探索指南](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/goal-exploration.md) |
+| 组合界面、HTTP、性能和安全检查 | [综合实验服务](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/automation_lab.py) · [测试计划](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/plans) |
+| 导入接口契约 | [API 示例服务](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/api_service.py) · [OpenAPI 示例](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/api_contract.json) |
+| 配置手机或模拟器 | [设备配置](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/devices) · [移动端指南](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/mobile-testing.md) |
+| 使用测量资料或 HID | [测量示例](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/measurements) · [HID 示例](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/hid) |
 
 UI 示例包含保存失败的对照路径。实验服务仅监听本机回环地址；测试自己的环境时替换地址与身份。示例属于源码仓库资源，安装包用户可以直接使用控制台，或运行上面的独立 JSON 计划。
 
@@ -160,14 +160,14 @@ UI 示例包含保存失败的对照路径。实验服务仅监听本机回环�
 
 **2.0 的命名变化是什么？**
 
-Python 包改为 `iatest`，将旧 `ai_apitest` 导入以及 `python -m ai_apitest` 改为 `iatest`。PyPI 安装名仍为 `iatest-framework`，命令仍为 `iatest`。示例、页面和指南按更广的测试范围命名，见[2.0.0 版本与迁移说明](docs/releases/2.0.0.md)。
+Python 包改为 `iatest`，将旧 `ai_apitest` 导入以及 `python -m ai_apitest` 改为 `iatest`。PyPI 安装名仍为 `iatest-framework`，命令仍为 `iatest`。示例、页面和指南按更广的测试范围命名，见[2.0.0 版本与迁移说明](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/releases/2.0.0.md)。
 
 ## 文档与开发
 
-- [文档首页](docs/README.md) · [第一个项目](docs/guides/getting-started.md) · [控制台指南](docs/guides/web-console.md)
-- [目标探索](docs/guides/goal-exploration.md) · [浏览器](docs/guides/browser-testing.md) · [桌面](docs/guides/desktop-testing.md) · [移动端](docs/guides/mobile-testing.md)
-- [测试计划与编排](docs/guides/test-plans.md) · [性能与安全](docs/guides/performance-security.md) · [数据与协议](docs/guides/data-protocol.md)
-- [架构](docs/design/architecture.md) · [知识与 Agent](docs/guides/agent-data.md) · [能力边界](docs/reference/capabilities.md)
+- [文档首页](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/README.md) · [第一个项目](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/getting-started.md) · [控制台指南](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/web-console.md)
+- [目标探索](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/goal-exploration.md) · [浏览器](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/browser-testing.md) · [桌面](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/desktop-testing.md) · [移动端](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/mobile-testing.md)
+- [测试计划与编排](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/test-plans.md) · [性能与安全](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/performance-security.md) · [数据与协议](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/data-protocol.md)
+- [架构](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/design/architecture.md) · [知识与 Agent](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/agent-data.md) · [能力边界](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/reference/capabilities.md)
 
 ```sh
 git clone https://github.com/hinayoung23/IATest.git
@@ -178,6 +178,6 @@ python -m pip install -e ".[test,database,hid]"
 python -m pytest -q
 ```
 
-平台专项需要对应环境；跳过测试不等于真机验收。生成项目、凭据、录制与构建产物不进入版本控制或分发包。目录说明及验证约定见 [CONTRIBUTING](CONTRIBUTING.md)。
+平台专项需要对应环境；跳过测试不等于真机验收。生成项目、凭据、录制与构建产物不进入版本控制或分发包。目录说明及验证约定见 [CONTRIBUTING](https://github.com/hinayoung23/IATest/blob/v2.2.0/CONTRIBUTING.md)。
 
-采用 [Apache-2.0](LICENSE) 许可证。
+采用 [Apache-2.0](https://github.com/hinayoung23/IATest/blob/v2.2.0/LICENSE) 许可证。

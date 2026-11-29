@@ -9,11 +9,11 @@ AI-driven testing for APIs, browsers, desktop and mobile apps — with performan
 [![PyPI](https://img.shields.io/pypi/v/iatest-framework?cacheSeconds=3600)](https://pypi.org/project/iatest-framework/)
 [![Python](https://img.shields.io/pypi/pyversions/iatest-framework)](https://pypi.org/project/iatest-framework/)
 [![Tests](https://github.com/hinayoung23/IATest/actions/workflows/test.yml/badge.svg)](https://github.com/hinayoung23/IATest/actions/workflows/test.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/hinayoung23/IATest/blob/v2.2.0/LICENSE)
 
-English · [简体中文](README.zh-CN.md)
+English · [简体中文](https://github.com/hinayoung23/IATest/blob/v2.2.0/README.zh-CN.md)
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [What you can test](#what-you-can-test) · [Examples](#examples) · [FAQ](#faq) · [Documentation](docs/README.md)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [What you can test](#what-you-can-test) · [Examples](#examples) · [FAQ](#faq) · [Documentation](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/README.md)
 
 </div>
 
@@ -21,9 +21,9 @@ IATest turns a business goal into an observed UI journey, independent replay and
 
 Use the local Web console or CLI. Keep goals, cases, plans, rules and measurement assets together. Review original assertions and evidence alongside any AI explanation.
 
-Version 2.2.0 adds a dedicated console module for [external Agent evaluation](docs/guides/agent-evaluation.md): task and tool verification, AI-generated datasets and sourced metric templates, scheduled source updates, and bounded concurrent/soak sessions through `iatest eval`.
+Version 2.2.0 adds a dedicated console module for [external Agent evaluation](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/agent-evaluation.md): task and tool verification, AI-generated datasets and sourced metric templates, scheduled source updates, and bounded concurrent/soak sessions through `iatest eval`.
 
-Version 2.2.0 also adds structured evaluation imports and downloadable templates, improves startup and result storage, and clarifies the primary, preparation and retrospective model roles. Read the [release and upgrade notes](docs/releases/2.2.0.md), [model roles](docs/guides/model-roles.md) and [console security guide](docs/guides/console-security.md). Existing project files and credential references remain compatible.
+Version 2.2.0 also adds structured evaluation imports and downloadable templates, improves startup and result storage, and clarifies the primary, preparation and retrospective model roles. Read the [release and upgrade notes](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/releases/2.2.0.md), [model roles](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/model-roles.md) and [console security guide](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/console-security.md). Existing project files and credential references remain compatible.
 
 ![IATest workflow: goal, exploration, independent replay, reusable assets and results](https://raw.githubusercontent.com/hinayoung23/IATest/v2.2.0/docs/assets/workflow.svg)
 
@@ -39,7 +39,7 @@ iatest init --project demo
 iatest web --project demo
 ```
 
-Open the one-time **authorization link printed by `iatest web`**. Enroll a model origin and credential reference locally with `iatest llm-trust`, then select that connection in **Settings**. See the [connection setup](docs/guides/console-security.md). Then open **Test workspace → UI & interaction**:
+Open the one-time **authorization link printed by `iatest web`**. Enroll a model origin and credential reference locally with `iatest llm-trust`, then select that connection in **Settings**. See the [connection setup](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/console-security.md). Then open **Test workspace → UI & interaction**:
 
 1. Choose a browser, Android, iPhone/iPad or desktop target.
 2. Describe the business goal and a concrete expected outcome.
@@ -52,7 +52,7 @@ For example:
 
 No selectors or complete click script are required for this entry path. You supply the target and trusted expectation; IATest discovers the steps. Starting exploration uses the configured model and acts on the target application.
 
-Browsers need an installed Chromium-family browser or a supported WebDriver backend. Native mobile and desktop tests need the platform tools and permissions in the [environment guide](docs/reference/environment.md).
+Browsers need an installed Chromium-family browser or a supported WebDriver backend. Native mobile and desktop tests need the platform tools and permissions in the [environment guide](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/reference/environment.md).
 
 ### Run a test without an AI model
 
@@ -77,7 +77,7 @@ iatest test reports --project demo
 
 Saved deterministic plans run without model calls. AI is used when you request exploration, generation, visual assistance or evidence analysis.
 
-For complete API, data and browser examples, including CI exit semantics, see [deterministic execution](docs/guides/deterministic-ci.md).
+For complete API, data and browser examples, including CI exit semantics, see [deterministic execution](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/deterministic-ci.md).
 
 ## How it works
 
@@ -92,7 +92,7 @@ For complete API, data and browser examples, including CI exit semantics, see [d
 
 The console separates **Test workspace**, **Devices & environments**, **Test assets**, **Runs & reports**, **Project knowledge** and **Settings**. The asset library treats UI, API, performance and security assets consistently, with filtering and links between goal cases and compiled plans.
 
-Project assets follow `projects/<project>/assets/<test-type>/`: API, Web, desktop, Android, iOS, performance and security each have readable plan, case and rule files. Results and evidence live under `reports/<test-type>/`; SQLite provides rebuildable query views and internal state. Existing layouts migrate without deleting the originals. See [project storage and migration](docs/guides/project-assets.md).
+Project assets follow `projects/<project>/assets/<test-type>/`: API, Web, desktop, Android, iOS, performance and security each have readable plan, case and rule files. Results and evidence live under `reports/<test-type>/`; SQLite provides rebuildable query views and internal state. Existing layouts migrate without deleting the originals. See [project storage and migration](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/project-assets.md).
 
 ## What you can test
 
@@ -115,7 +115,7 @@ iatest test doctor
 iatest mobile doctor
 ```
 
-Platform support has specific boundaries. Safari uses an explicit navigation-only mode; some Apple raw collectors remain unreliable; BLE digitizer reports are experimental; physical phones do not provide full OS isolation. See the [capability matrix](docs/reference/capabilities.md) before selecting a backend.
+Platform support has specific boundaries. Safari uses an explicit navigation-only mode; some Apple raw collectors remain unreliable; BLE digitizer reports are experimental; physical phones do not provide full OS isolation. See the [capability matrix](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/reference/capabilities.md) before selecting a backend.
 
 ### Optional dependencies
 
@@ -133,11 +133,11 @@ These extras do not install browsers, Android SDKs, Xcode or HID hardware.
 
 | Scenario | Start here |
 |---|---|
-| Explore a profile-editing UI | [UI goal lab](examples/ui_goal_lab.py) · [Goal exploration guide](docs/guides/goal-exploration.md) |
-| Combine UI, HTTP, performance and security | [Automation lab](examples/automation_lab.py) · [Test plans](examples/plans) |
-| Import an API contract | [API service](examples/api_service.py) · [OpenAPI contract](examples/api_contract.json) |
-| Configure a phone or emulator | [Device profiles](examples/devices) · [Mobile testing](docs/guides/mobile-testing.md) |
-| Work with measured data or HID | [Measurements](examples/measurements) · [HID examples](examples/hid) |
+| Explore a profile-editing UI | [UI goal lab](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/ui_goal_lab.py) · [Goal exploration guide](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/goal-exploration.md) |
+| Combine UI, HTTP, performance and security | [Automation lab](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/automation_lab.py) · [Test plans](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/plans) |
+| Import an API contract | [API service](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/api_service.py) · [OpenAPI contract](https://github.com/hinayoung23/IATest/blob/v2.2.0/examples/api_contract.json) |
+| Configure a phone or emulator | [Device profiles](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/devices) · [Mobile testing](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/mobile-testing.md) |
+| Work with measured data or HID | [Measurements](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/measurements) · [HID examples](https://github.com/hinayoung23/IATest/tree/v2.2.0/examples/hid) |
 
 The UI lab includes a deliberately broken save path for comparison. Demo services bind to loopback; replace their addresses and identities before testing your own environment. Examples are source-repository resources; installed users can start directly from the console or the JSON plan above.
 
@@ -165,16 +165,16 @@ No. Browser drivers, mobile SDKs, signatures, native components, interactive des
 
 **What changed in 2.0?**
 
-The Python package is now `iatest`; update imports and `python -m ai_apitest` to `python -m iatest`. The PyPI distribution remains `iatest-framework` and the command remains `iatest`. Examples and console filenames now describe the wider testing scope. See [release and migration notes](docs/releases/2.0.0.md).
+The Python package is now `iatest`; update imports and `python -m ai_apitest` to `python -m iatest`. The PyPI distribution remains `iatest-framework` and the command remains `iatest`. Examples and console filenames now describe the wider testing scope. See [release and migration notes](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/releases/2.0.0.md).
 
 ## Documentation
 
-- [External Agent evaluation](docs/guides/agent-evaluation.md) · [RAGAS / DeepEval and asynchronous HTTP](docs/guides/agent-evaluation-extensions.md) · [Three-model responsibilities](docs/guides/model-roles.md)
+- [External Agent evaluation](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/agent-evaluation.md) · [RAGAS / DeepEval and asynchronous HTTP](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/agent-evaluation-extensions.md) · [Three-model responsibilities](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/model-roles.md)
 
-- [Documentation index](docs/README.md) · [Getting started](docs/guides/getting-started.md) · [Web console](docs/guides/web-console.md)
-- [UI goal exploration](docs/guides/goal-exploration.md) · [Browser](docs/guides/browser-testing.md) · [Desktop](docs/guides/desktop-testing.md) · [Mobile](docs/guides/mobile-testing.md)
-- [Test plans & workflows](docs/guides/test-plans.md) · [Performance & security](docs/guides/performance-security.md) · [Data & protocols](docs/guides/data-protocol.md)
-- [Architecture](docs/design/architecture.md) · [Knowledge & agents](docs/guides/agent-data.md) · [Capability boundaries](docs/reference/capabilities.md)
+- [Documentation index](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/README.md) · [Getting started](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/getting-started.md) · [Web console](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/web-console.md)
+- [UI goal exploration](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/goal-exploration.md) · [Browser](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/browser-testing.md) · [Desktop](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/desktop-testing.md) · [Mobile](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/mobile-testing.md)
+- [Test plans & workflows](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/test-plans.md) · [Performance & security](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/performance-security.md) · [Data & protocols](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/data-protocol.md)
+- [Architecture](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/design/architecture.md) · [Knowledge & agents](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/guides/agent-data.md) · [Capability boundaries](https://github.com/hinayoung23/IATest/blob/v2.2.0/docs/reference/capabilities.md)
 
 ## Development
 
@@ -187,6 +187,6 @@ python -m pip install -e ".[test,database,hid]"
 python -m pytest -q
 ```
 
-Browser and native integration tests require their documented environments; skipped tests are not device acceptance. Generated projects, credentials, recordings and build products are excluded from source control and release packages. See [CONTRIBUTING](CONTRIBUTING.md) for layout and release checks.
+Browser and native integration tests require their documented environments; skipped tests are not device acceptance. Generated projects, credentials, recordings and build products are excluded from source control and release packages. See [CONTRIBUTING](https://github.com/hinayoung23/IATest/blob/v2.2.0/CONTRIBUTING.md) for layout and release checks.
 
-Licensed under [Apache-2.0](LICENSE).
+Licensed under [Apache-2.0](https://github.com/hinayoung23/IATest/blob/v2.2.0/LICENSE).
