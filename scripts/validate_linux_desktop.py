@@ -75,9 +75,14 @@ def main():
         discovery.find = lambda target: session.call('query', target)
         outline = discovery.outline()
         identifiers = {c['identifier'] for c in outline['controls']}
-        assert {'nickname', 'save'} <= identifiers
-        assert not outline['complete'] and not outline['unique']
         report['linux_explorer_controls'] = sorted(identifiers)
+        report['native_text_role'] = found['candidates'][0]['role']
+        assert {'nickname', 'save'} <= identifiers, (
+            "Linux outline omitted required controls: "
+            + repr([(c['identifier'], c['role']) for c in outline['controls']])
+            + "; native input role=" + report['native_text_role']
+        )
+        assert not outline['complete'] and not outline['unique']
         marker = "Linux 中文 " + uuid.uuid4().hex[:8]
         session.call("fill", {"identifier": "nickname"}, value=marker)
         expect_text("nickname", marker)
@@ -126,6 +131,7 @@ def main():
         report["passed"] = True
     except Exception as exc:  # noqa: BLE001 -- Preserve failure evidence and close the owned Lab.
         report["error"] = str(exc)
+        report["error_type"] = type(exc).__name__
     finally:
         if session:
             session.close()

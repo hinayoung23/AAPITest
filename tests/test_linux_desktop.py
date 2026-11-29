@@ -9,6 +9,22 @@ from pathlib import Path
 import pytest
 
 
+@pytest.mark.parametrize("input_role", ["entry", "text"])
+def test_linux_explorer_discovers_both_native_input_roles(input_role):
+    from iatest.application.ui_adapters import DesktopExplorer
+
+    explorer = DesktopExplorer.__new__(DesktopExplorer)
+    explorer.context = {"platform": "linux"}
+    rows = [
+        {"identifier": "nickname", "role": input_role},
+        {"identifier": "save", "role": "push button"},
+    ]
+    explorer.find = lambda target: {"candidates": [r for r in rows if r["role"] == target["role"]]}
+    outline = explorer.outline()
+    assert {r["identifier"] for r in outline["controls"]} == {"nickname", "save"}
+    assert not outline["complete"] and not outline["unique"]
+
+
 @pytest.mark.skipif(
     not sys.platform.startswith("linux")
     or not os.environ.get("DISPLAY")
